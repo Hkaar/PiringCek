@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
+import { MotionProvider } from "@/components/motion";
 
 export const metadata: Metadata = {
   title: {
@@ -32,7 +33,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <StoreProvider>{children}</StoreProvider>
+        <MotionProvider>
+          <StoreProvider>{children}</StoreProvider>
+        </MotionProvider>
       </body>
     </html>
   );

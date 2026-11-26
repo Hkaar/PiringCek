@@ -1,6 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { motion } from "motion/react";
+import {
+  Counter,
+  EASE,
+  groupOnMount,
+  revealOnView,
+  rise,
+} from "@/components/motion";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -20,8 +28,8 @@ export function Hero() {
   return (
     <section className="food-hero">
       <div className="hero-layout page-width">
-        <div className="hero-copy">
-          <h1>
+        <motion.div className="hero-copy" {...groupOnMount()}>
+          <motion.h1 variants={rise}>
             Setiap porsi
             <br />
             berarti.
@@ -30,13 +38,13 @@ export function Hero() {
               Setiap sisa
               <br className="desktop-break" /> bercerita.
             </span>
-          </h1>
-          <p>
+          </motion.h1>
+          <motion.p variants={rise}>
             Lihat apa yang tersisa di ompreng dan perbaiki menu berikutnya,
             supaya lebih banyak gizi benar-benar sampai ke anak. Prototipe
             simulasi, mulai dari satu foto ompreng.
-          </p>
-          <div className="hero-actions">
+          </motion.p>
+          <motion.div className="hero-actions" variants={rise}>
             <Link href="/masuk/" className="btn btn-primary">
               Coba PiringCek <ArrowUpRight size={19} />
             </Link>
@@ -46,13 +54,18 @@ export function Hero() {
               </span>{" "}
               Lihat cara kerja
             </a>
-          </div>
-          <div className="hero-reassurance">
+          </motion.div>
+          <motion.div className="hero-reassurance" variants={rise}>
             <Check size={15} /> Tanpa akun <span>·</span> Demo terbuka{" "}
             <span>·</span> Untuk dapur MBG
-          </div>
-        </div>
-        <div className="hero-visual">
+          </motion.div>
+        </motion.div>
+        <motion.div
+          className="hero-visual"
+          initial={{ opacity: 0, y: 32, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
+        >
           <div className="photo-heading">
             <span>
               <span className="live-dot" /> DARI DAPUR MBG
@@ -80,7 +93,12 @@ export function Hero() {
             <span>Satu foto untuk satu ompreng.</span>
             <span className="photo-count">01 / MBG</span>
           </div>
-          <div className="sample-readout">
+          <motion.div
+            className="sample-readout"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE, delay: 0.7 }}
+          >
             <div className="readout-top">
               <span className="readout-icon">
                 <ScanLine size={20} />
@@ -109,7 +127,7 @@ export function Hero() {
             <div className="sample-result" aria-live="polite">
               <div>
                 <strong>
-                  {sample.pct}
+                  <Counter value={sample.pct} />
                   <span>%</span>
                 </strong>
                 <span>porsi tersisa</span>
@@ -122,10 +140,10 @@ export function Hero() {
             <Link href="/scan/">
               Coba simulasi scan <ArrowRight size={15} />
             </Link>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
-      <div className="purpose-strip page-width">
+      <motion.div className="purpose-strip page-width" {...revealOnView(0, 16)}>
         <p>
           Catatan kecil dari dapur.
           <br />
@@ -152,7 +170,7 @@ export function Hero() {
           <span>SDG 12</span>
           <small>Tanpa Kelaparan · Konsumsi Bertanggung Jawab</small>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

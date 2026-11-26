@@ -246,6 +246,20 @@ textarea {
     scrollbar-color: auto;
   }
 }
+:root {
+  /* vertical rhythm shared by every landing section */
+  --section-y: 96px;
+}
+@media (max-width: 1023px) {
+  :root {
+    --section-y: 72px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --section-y: 56px;
+  }
+}
 .page-width {
   width: min(1200px, calc(100% - 96px));
   margin-inline: auto;
@@ -594,7 +608,7 @@ textarea {
   gap: 24px;
   align-items: center;
   border-top: 1px solid rgb(var(--line));
-  padding: 28px 0 32px;
+  padding: 32px 0;
 }
 .purpose-strip > p {
   font-size: 12px;
@@ -642,7 +656,7 @@ textarea {
   grid-template-columns: 1fr 1fr;
   gap: 100px;
   align-items: center;
-  padding-block: 100px;
+  padding-block: var(--section-y);
 }
 .story-photo {
   height: 505px;
@@ -730,7 +744,7 @@ h2 {
 }
 .workflow-section {
   background: rgb(var(--sunken) / 0.65);
-  padding-block: 80px;
+  padding-block: var(--section-y);
 }
 .section-heading {
   display: flex;
@@ -747,7 +761,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 30px;
-  margin-top: 45px;
+  margin-top: 48px;
 }
 .workflow-preview {
   height: 235px;
@@ -883,7 +897,7 @@ h2 {
   display: flex;
   gap: 30px;
   align-items: center;
-  padding-block: 65px;
+  padding-block: calc(var(--section-y) * 0.75);
   border-bottom: 1px solid rgb(var(--line));
 }
 .regulation-symbol {
@@ -918,10 +932,10 @@ h2 {
   font-size: 12px;
 }
 .users-section {
-  padding-block: 85px;
+  padding-block: var(--section-y);
 }
 .user-rows {
-  margin-top: 40px;
+  margin-top: 48px;
   border-top: 1px solid rgb(var(--line));
 }
 .user-rows > div {
@@ -963,7 +977,7 @@ h2 {
   overflow: hidden;
   background: #125b43;
   color: #fff;
-  margin-bottom: 80px;
+  margin-bottom: var(--section-y);
 }
 .closing-section > div {
   padding: 55px 60px;
@@ -1209,21 +1223,6 @@ h2 {
   margin-top: 18px;
   opacity: 0.8;
 }
-@media (min-width: 1024px) {
-  .hero-copy {
-    animation: hero-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-}
-@keyframes hero-in {
-  from {
-    transform: translateY(13px);
-    opacity: 0.6;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 @media (max-width: 1100px) {
   .page-width {
     width: calc(100% - 64px);
@@ -1309,7 +1308,6 @@ h2 {
   }
   .story-section {
     gap: 40px;
-    padding-block: 70px;
   }
   .story-photo {
     height: 460px;
@@ -1480,7 +1478,6 @@ h2 {
   .story-section {
     grid-template-columns: 1fr;
     gap: 35px;
-    padding-block: 55px;
   }
   .story-photo {
     height: 330px;
@@ -1494,9 +1491,6 @@ h2 {
   }
   .story-point p {
     font-size: 13px;
-  }
-  .workflow-section {
-    padding-block: 55px;
   }
   .section-heading {
     align-items: start;
@@ -1554,16 +1548,12 @@ h2 {
   .regulation-section {
     flex-direction: column;
     align-items: start;
-    padding-block: 40px;
   }
   .regulation-section > .btn {
     margin-left: 0;
   }
   .regulation-section p {
     font-size: 13px;
-  }
-  .users-section {
-    padding-block: 55px;
   }
   .user-rows {
     margin-top: 25px;
@@ -1583,7 +1573,7 @@ h2 {
   }
   .closing-section {
     grid-template-columns: 1fr;
-    margin-bottom: 45px;
+    margin-bottom: var(--section-y);
   }
   .closing-section > div {
     padding: 32px;
@@ -1657,9 +1647,6 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .hero-copy {
-    animation: none;
   }
   .sample-track > div {
     transition: none;

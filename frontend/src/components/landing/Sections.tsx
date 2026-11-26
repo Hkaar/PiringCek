@@ -16,6 +16,14 @@ import {
   QrCode,
 } from "lucide-react";
 import { Logo, ThemeToggle } from "@/components/ui";
+import { motion } from "motion/react";
+import {
+  EASE,
+  groupOnView,
+  revealOnView,
+  rise,
+  slideOnView,
+} from "@/components/motion";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
@@ -59,7 +67,7 @@ export function SiteHeader() {
 export function Problem() {
   return (
     <section id="masalah" className="story-section page-width">
-      <div className="story-photo">
+      <motion.div className="story-photo" {...slideOnView(-32)}>
         <img
           src="/images/fresh-food.jpg"
           alt="Aneka sayuran segar dalam sajian makanan"
@@ -70,8 +78,8 @@ export function Problem() {
         <span>
           <Leaf size={18} /> Makanan baik layak dihabiskan.
         </span>
-      </div>
-      <div className="story-copy">
+      </motion.div>
+      <motion.div className="story-copy" {...slideOnView(32, 0.1)}>
         <h2>
           Menu sudah bergizi.
           <br />
@@ -111,7 +119,7 @@ export function Problem() {
         <Link href="/dasbor/" className="text-link">
           Jelajahi dasbor demo <ArrowRight size={18} />
         </Link>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -119,7 +127,7 @@ export function HowItWorks() {
   return (
     <section id="cara-kerja" className="workflow-section">
       <div className="page-width">
-        <div className="section-heading">
+        <motion.div className="section-heading" {...revealOnView()}>
           <h2>
             Tiga langkah,
             <br />
@@ -130,9 +138,9 @@ export function HowItWorks() {
             <br />
             Foto, periksa, lalu simpan.
           </p>
-        </div>
-        <ol className="workflow-grid">
-          <li>
+        </motion.div>
+        <motion.ol className="workflow-grid" {...groupOnView(0.15)}>
+          <motion.li variants={rise}>
             <div className="workflow-preview camera-preview">
               <img
                 src="/images/mbg-tray.jpg"
@@ -151,8 +159,8 @@ export function HowItWorks() {
               Pakai kamera HP atau unggah foto. Pilih sekolah, lalu pastikan
               seluruh ompreng masuk bingkai.
             </p>
-          </li>
-          <li>
+          </motion.li>
+          <motion.li variants={rise}>
             <div className="workflow-preview breakdown-preview">
               <div>
                 <ScanLine size={18} /> Contoh pembacaan sisa
@@ -166,7 +174,12 @@ export function HowItWorks() {
                   <span>{name}</span>
                   <strong>{pct}%</strong>
                   <i>
-                    <b style={{ width: pct + "%" }} />
+                    <motion.b
+                      initial={{ width: 0 }}
+                      whileInView={{ width: pct + "%" }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
+                    />
                   </i>
                 </div>
               ))}
@@ -179,8 +192,8 @@ export function HowItWorks() {
               Cek estimasi sisa, gram, dan gizi. Kalau ada yang meleset,
               koreksi dulu sebelum disimpan.
             </p>
-          </li>
-          <li>
+          </motion.li>
+          <motion.li variants={rise}>
             <div className="workflow-preview recap-preview">
               <div>
                 <FileSpreadsheet size={19} /> Rekap sisa pangan{" "}
@@ -212,19 +225,23 @@ export function HowItWorks() {
               Pantau tren sisa dan menu yang perlu dievaluasi, lalu unduh
               rekapnya untuk pencatatan dapur.
             </p>
-          </li>
-        </ol>
-        <p className="workflow-note">
+          </motion.li>
+        </motion.ol>
+        <motion.p className="workflow-note" {...revealOnView(0.1, 12)}>
           Pratinjau ini memakai simulasi analisis dan data contoh. Hasilnya
           bukan pengukuran AI atas foto.
-        </p>
+        </motion.p>
       </div>
     </section>
   );
 }
 export function Regulation() {
   return (
-    <section id="regulasi" className="regulation-section page-width">
+    <motion.section
+      id="regulasi"
+      className="regulation-section page-width"
+      {...revealOnView()}
+    >
       <div className="regulation-symbol">
         <FileSpreadsheet size={36} />
       </div>
@@ -244,13 +261,13 @@ export function Regulation() {
       <Link className="btn btn-outline" href="/rekap/">
         Lihat contoh rekap <ArrowUpRight size={18} />
       </Link>
-    </section>
+    </motion.section>
   );
 }
 export function Users() {
   return (
     <section id="pengguna" className="users-section page-width">
-      <div className="section-heading">
+      <motion.div className="section-heading" {...revealOnView()}>
         <h2>
           Satu tujuan.
           <br />
@@ -261,8 +278,8 @@ export function Users() {
           <br />
           hingga keputusan menu di dapur.
         </p>
-      </div>
-      <div className="user-rows">
+      </motion.div>
+      <motion.div className="user-rows" {...groupOnView(0.12)}>
         {[
           {
             Icon: Smartphone,
@@ -286,7 +303,7 @@ export function Users() {
             label: "Buka formulir",
           },
         ].map(({ Icon, title, desc, link, label }) => (
-          <div key={title}>
+          <motion.div key={title} variants={rise}>
             <Icon size={25} />
             <h3>{title}</h3>
             <p>{desc}</p>
@@ -294,15 +311,15 @@ export function Users() {
               {label}
               <ArrowUpRight size={18} />
             </Link>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }
 export function ClosingCta() {
   return (
-    <section className="closing-section page-width">
+    <motion.section className="closing-section page-width" {...revealOnView()}>
       <div>
         <Leaf size={30} />
         <h2>
@@ -326,7 +343,7 @@ export function ClosingCta() {
         height="1000"
         loading="lazy"
       />
-    </section>
+    </motion.section>
   );
 }
 const FOOTER_NAV: { title: string; links: [string, string, boolean?][] }[] = [
@@ -362,8 +379,8 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="page-width">
-        <div className="footer-top">
-          <div className="footer-brand">
+        <motion.div className="footer-top" {...groupOnView(0.1)}>
+          <motion.div className="footer-brand" variants={rise}>
             <Link href="/" aria-label="PiringCek, beranda">
               <Logo />
             </Link>
@@ -371,9 +388,9 @@ export function SiteFooter() {
             <Link href="/masuk/" className="footer-cta">
               Coba demo <ArrowUpRight size={16} />
             </Link>
-          </div>
+          </motion.div>
           {FOOTER_NAV.map((group) => (
-            <nav key={group.title} aria-label={group.title}>
+            <motion.nav key={group.title} aria-label={group.title} variants={rise}>
               <h2>{group.title}</h2>
               <ul>
                 {group.links.map(([href, label, external]) => (
@@ -388,9 +405,9 @@ export function SiteFooter() {
                   </li>
                 ))}
               </ul>
-            </nav>
+            </motion.nav>
           ))}
-        </div>
+        </motion.div>
         <div className="footer-bottom">
           <span>© 2026 Tim PiringCek · Universitas Primakara · SEVENT X 2026</span>
           <span>Pratinjau antarmuka dengan data contoh</span>
