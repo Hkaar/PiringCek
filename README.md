@@ -39,14 +39,3 @@ npm run dev
 ```
 
 Nilainya ditanam saat build, jadi mengubahnya berarti build ulang. Daftar endpoint dan bentuk JSON ada di [`docs/api-contract.md`](docs/api-contract.md).
-
-## Yang belum ada
-
-- Backend dan analisis foto sungguhan (endpoint `POST /analyze` sudah ditentukan, tetapi belum ada servernya).
-- Autentikasi. Tombol masuk hanya demo.
-- Katalog sekolah, menu, dan jadwal masih statis di `frontend/src/lib/data.ts`. Rinciannya ada di bagian "Not covered yet" pada kontrak API.
-- Pengaturan gramasi tersimpan di perangkat dan belum dipakai pada perhitungan scan.
-
-## Dokumen lain
-
-Catatan desain, kontrak UX, dan sumber foto ada di `frontend/` (`DESIGN.md`, `PRODUCT.md`, `UX-CONTRACT.md`, `ASSETS.md`, `VERIFICATION.md`). Foto dokumentasi MBG berasal dari ANTARA, foto makanan ilustratif dari Unsplash.
