@@ -2,8 +2,6 @@
 
 Aplikasi web berbahasa Indonesia untuk mendata sisa makanan program Makan Bergizi Gratis (MBG) per sekat ompreng. Petugas SPPG memfoto ompreng yang kembali, memeriksa estimasi sisa per komponen, lalu menyimpannya. Ahli gizi membaca tren, menilai menu, dan mengunduh rekap. Siswa mengisi daya terima lewat formulir singkat.
 
-> **Status: prototipe.** Analisis foto masih simulasi dan semua angka adalah data contoh. Jangan dipakai untuk keputusan gizi atau pelaporan resmi.
-
 Dibuat oleh Tim PiringCek, Universitas Primakara, untuk SEVENT X 2026.
 
 ## Struktur
