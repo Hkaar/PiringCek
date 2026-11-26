@@ -329,29 +329,72 @@ export function ClosingCta() {
     </section>
   );
 }
+const FOOTER_NAV: { title: string; links: [string, string, boolean?][] }[] = [
+  {
+    title: "PiringCek",
+    links: [
+      ["/#masalah", "Tentang PiringCek"],
+      ["/#cara-kerja", "Cara kerja"],
+      ["/#regulasi", "Regulasi"],
+      ["/#pengguna", "Untuk siapa"],
+    ],
+  },
+  {
+    title: "Mulai",
+    links: [
+      ["/masuk/", "Coba demo"],
+      ["/daya-terima/", "Formulir daya terima"],
+    ],
+  },
+  {
+    title: "Kredit",
+    links: [
+      [
+        "https://en.antaranews.com/news/332509/tracing-indonesian-govts-commitment-to-free-nutritious-meals",
+        "Foto MBG: ANTARA",
+        true,
+      ],
+      ["https://unsplash.com", "Foto makanan: Unsplash", true],
+    ],
+  },
+];
 export function SiteFooter() {
   return (
-    <footer className="site-footer page-width">
-      <div>
-        <Logo />
-        <p>Setiap porsi berarti. Setiap sisa bercerita.</p>
-        <small>Tim PiringCek · Universitas Primakara · SEVENT X 2026</small>
-      </div>
-      <div>
-        <a href="/downloads/PiringCek-UI-Enhanced.zip" download>
-          Unduh ZIP project <ArrowUpRight size={14} />
-        </a>
-        <Link href="/daya-terima/">
-          Formulir daya terima <ArrowUpRight size={14} />
-        </Link>
-        <a
-          href="https://en.antaranews.com/news/332509/tracing-indonesian-govts-commitment-to-free-nutritious-meals"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Foto MBG: ANTARA <ArrowUpRight size={14} />
-        </a>
-        <small>Foto makanan: Unsplash · Preview UI dengan data contoh</small>
+    <footer className="site-footer">
+      <div className="page-width">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Link href="/" aria-label="PiringCek, beranda">
+              <Logo />
+            </Link>
+            <p>Setiap porsi berarti. Setiap sisa bercerita.</p>
+            <Link href="/masuk/" className="footer-cta">
+              Coba demo <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          {FOOTER_NAV.map((group) => (
+            <nav key={group.title} aria-label={group.title}>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.links.map(([href, label, external]) => (
+                  <li key={href}>
+                    {external ? (
+                      <a href={href} target="_blank" rel="noreferrer">
+                        {label} <ArrowUpRight size={13} />
+                      </a>
+                    ) : (
+                      <Link href={href}>{label}</Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 Tim PiringCek · Universitas Primakara · SEVENT X 2026</span>
+          <span>Preview UI dengan data contoh</span>
+        </div>
       </div>
     </footer>
   );
