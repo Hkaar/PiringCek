@@ -82,6 +82,8 @@ function DayaTerimaFlow() {
   const menu = menuFor(TODAY);
   const [ans, setAns] = useState<Record<string, number>>({});
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const count = Object.keys(ans).length;
 
@@ -95,17 +97,27 @@ function DayaTerimaFlow() {
     );
   });
 
-  const submit = () => {
-    addAcceptance(
-      menu.map((id) => ({
-        date: TODAY,
-        schoolId: sch,
-        dishId: id,
-        avg: ans[id],
-        n: 1,
-      })),
-    );
-    setDone(true);
+  const submit = async () => {
+    setSending(true);
+    setSendError(null);
+    try {
+      await addAcceptance(
+        menu.map((id) => ({
+          date: TODAY,
+          schoolId: sch,
+          dishId: id,
+          avg: ans[id],
+          n: 1,
+        })),
+      );
+      setDone(true);
+    } catch (e) {
+      setSendError(
+        e instanceof Error ? e.message : "Jawaban belum terkirim. Coba lagi.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -252,13 +264,18 @@ function DayaTerimaFlow() {
                   style={{ width: `${(count / menu.length) * 100}%` }}
                 />
               </div>
+              {sendError && (
+                <p role="alert" className="mt-1.5 text-[13px] font-semibold text-high">
+                  {sendError}
+                </p>
+              )}
             </div>
             <button
-              disabled={count < menu.length}
+              disabled={count < menu.length || sending}
               onClick={submit}
               className="btn btn-accent h-14 px-7 text-[17px]"
             >
-              Kirim
+              {sending ? "Mengirim…" : "Kirim"}
             </button>
           </div>
         </div>

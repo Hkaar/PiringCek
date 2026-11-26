@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Logo, ThemeToggle } from "./ui";
 import { SPPG, TODAY, fmtDate } from "@/lib/data";
+import { useStore } from "@/lib/store";
 
 const NAV = [
   { href: "/dasbor/", label: "Dasbor", icon: LayoutDashboard },
@@ -36,6 +37,7 @@ const MOBILE = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const { error, ready, refresh, remote } = useStore();
   const active = (href: string) =>
     path === href || path === href.slice(0, -1) || path.startsWith(href);
   const onScan = path.startsWith("/scan");
@@ -116,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Petugas Demo
               </div>
               <div className="truncate text-[12.5px] text-ink-3">
-                Mode demo, data contoh
+                {remote ? "Data dari server" : "Mode demo, data contoh"}
               </div>
             </div>
             <ThemeToggle />
@@ -138,7 +140,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {NAV.find((n) => active(n.href))?.label || "PiringCek"}
           </span>
           <span>
-            <b>Mode demo</b> Data tersimpan di perangkat ini
+            {remote ? (
+              <b>Data dari server</b>
+            ) : (
+              <>
+                <b>Mode demo</b> Data tersimpan di perangkat ini
+              </>
+            )}
           </span>
         </div>
         {/* Header mobile */}
@@ -162,7 +170,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           id="konten"
           className="mx-auto w-full max-w-[1180px] px-4 pb-32 pt-6 md:px-8 lg:pb-14 lg:pt-9"
         >
-          {children}
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-high/40 bg-high-soft px-4 py-3 text-[14px] font-semibold text-high"
+            >
+              <span className="flex-1">{error}</span>
+              <button
+                type="button"
+                className="btn btn-ghost min-h-[40px] px-3"
+                onClick={() => void refresh()}
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
+          {remote && !ready ? (
+            <p role="status" className="py-10 text-ink-2">
+              Memuat data…
+            </p>
+          ) : (
+            children
+          )}
         </main>
       </div>
 

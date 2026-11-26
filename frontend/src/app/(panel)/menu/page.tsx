@@ -201,7 +201,7 @@ export default function MenuPage() {
               "Simpan gramasi"
             )}
           </button>
-          {confirming ? (
+          {!reset ? null : confirming ? (
             <div
               role="group"
               aria-label="Konfirmasi atur ulang"
@@ -214,7 +214,7 @@ export default function MenuPage() {
                 type="button"
                 className="btn min-h-[40px] bg-high px-3 text-white dark:text-bg"
                 onClick={() => {
-                  reset();
+                  void reset();
                   setConfirming(false);
                   setCleared(true);
                   setTimeout(() => setCleared(false), 2500);

@@ -17,13 +17,13 @@ import {
   Video,
   X,
 } from "lucide-react";
+import type { AnalyzeResult } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import {
   SCHOOLS,
   SLOT_LABEL,
   TODAY,
   dish,
-  estimate,
   menuFor,
   school,
   type Confidence,
@@ -48,7 +48,7 @@ export default function ScanPage() {
 function ScanFlow() {
   const params = useSearchParams();
   const router = useRouter();
-  const { scans, addScan } = useStore();
+  const { scans, addScan, analyze: runAnalysis, remote } = useStore();
   const [schoolId, setSchoolId] = useState(
     SCHOOLS.some((s) => s.id === params.get("sekolah"))
       ? params.get("sekolah")!
@@ -61,6 +61,8 @@ function ScanFlow() {
   const [editing, setEditing] = useState(false);
   const [corrected, setCorrected] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const pending = useRef<Promise<AnalyzeResult> | null>(null);
   const [cam, setCam] = useState<"off" | "on" | "denied">("off");
   const [seed, setSeed] = useState(7);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -98,31 +100,38 @@ function ScanFlow() {
     }
   };
 
-  const analyze = (p?: string, conf: Confidence = "Tinggi") => {
+  const analyze = (p?: string) => {
     setPhoto(p);
-    setConfidence(conf);
-    const r = (() => {
-      let x = Date.now() % 100000;
-      return () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646;
-    })();
-    const est = estimate(menu, schoolId, r);
-    // ompreng pertama di golden path: sayur sop 72%
-    if (nth === 1 && schoolId === "sdn2-pemecutan" && !p) {
-      const fixed: Record<string, number> = {
-        pokok: 15,
-        hewani: 10,
-        nabati: 30,
-        sayur: 72,
-        buah: 5,
-      };
-      est.forEach((e) => (e.pct = fixed[e.slot]));
-    }
-    setItems(est);
-    setSeed(Math.floor(r() * 1000));
+    setSeed(Math.floor(Math.random() * 1000));
     setEditing(false);
     setCorrected(false);
+    setAnalysisError(null);
+    // Hasil boleh datang lebih cepat atau lambat dari animasi pindai;
+    // `finish` menunggu keduanya.
+    pending.current = runAnalysis({
+      photo: p,
+      schoolId,
+      date: TODAY,
+      menu,
+    });
+    pending.current.catch(() => {});
     setStep("analyzing");
   };
+
+  const finish = () =>
+    pending.current?.then(
+      (res) => {
+        setItems(res.items);
+        setConfidence(res.confidence);
+        setStep("result");
+      },
+      (e) => {
+        setAnalysisError(
+          e instanceof Error ? e.message : "Analisis tidak dapat diselesaikan.",
+        );
+        setStep("error");
+      },
+    );
 
   const capture = () => {
     if (cam === "on" && videoRef.current) {
@@ -148,9 +157,9 @@ function ScanFlow() {
       ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
       const url = c.toDataURL("image/jpeg", 0.72);
       stopCam();
-      analyze(url, "Sedang");
+      analyze(url);
     } else {
-      analyze(undefined, "Tinggi");
+      analyze(undefined);
     }
   };
 
@@ -185,7 +194,7 @@ function ScanFlow() {
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
       stopCam();
-      analyze(c.toDataURL("image/jpeg", 0.72), "Sedang");
+      analyze(c.toDataURL("image/jpeg", 0.72));
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -206,7 +215,7 @@ function ScanFlow() {
         },
         (ctx) => {
           const { motion } = ctx.conditions as { motion: boolean };
-          const done = () => setStep("result");
+          const done = () => void finish();
           if (!motion) {
             gsap.delayedCall(1.2, done);
             return;
@@ -236,7 +245,7 @@ function ScanFlow() {
     { scope: stage, dependencies: [step] },
   );
 
-  const save = (again: boolean) => {
+  const save = async (again: boolean) => {
     const s: Scan = {
       id: `u${Date.now()}`,
       at: new Date().toISOString(),
@@ -247,7 +256,14 @@ function ScanFlow() {
       corrected,
       photo,
     };
-    addScan(s);
+    let saved: Scan;
+    try {
+      saved = await addScan(s);
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : "Scan belum tersimpan.");
+      setTimeout(() => setToast(null), 3200);
+      return;
+    }
     if (again) {
       setToast(
         `Ompreng ke-${nth} tersimpan. Siap untuk ompreng ke-${nth + 1}.`,
@@ -256,7 +272,7 @@ function ScanFlow() {
       setPhoto(undefined);
       setTimeout(() => setToast(null), 3200);
     } else {
-      router.push(`/riwayat/detail/?id=${s.id}`);
+      router.push(`/riwayat/detail/?id=${saved.id}`);
     }
   };
 
@@ -322,8 +338,9 @@ function ScanFlow() {
       </div>
 
       <p className="mb-5 rounded-md bg-brand-soft px-4 py-3 text-[13px] text-brand">
-        Mode demo: hasil adalah simulasi, bukan analisis AI atas foto yang Anda
-        unggah. Foto maksimal 10 MB.
+        {remote
+          ? "Foto maksimal 10 MB."
+          : "Mode demo: hasil adalah simulasi, bukan analisis AI atas foto yang Anda unggah. Foto maksimal 10 MB."}
       </p>
       {toast && (
         <div
@@ -365,15 +382,18 @@ function ScanFlow() {
                         aria-hidden
                       />
                       <p className="mt-3 text-[17px] font-bold">
-                        Foto kurang jelas.
+                        {analysisError ? "Analisis gagal." : "Foto kurang jelas."}
                       </p>
                       <p className="mt-1 max-w-[36ch] text-[14.5px] text-[#b6c1b9]">
-                        Coba foto dari atas dengan cahaya lebih terang, dan
-                        pastikan seluruh ompreng masuk bingkai.
+                        {analysisError ??
+                          "Coba foto dari atas dengan cahaya lebih terang, dan pastikan seluruh ompreng masuk bingkai."}
                       </p>
                       <button
                         className="btn btn-accent mt-5"
-                        onClick={() => setStep("camera")}
+                        onClick={() => {
+                          setAnalysisError(null);
+                          setStep("camera");
+                        }}
                       >
                         <RotateCcw className="h-[18px] w-[18px]" aria-hidden />{" "}
                         Foto ulang
