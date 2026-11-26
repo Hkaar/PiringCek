@@ -78,12 +78,12 @@ export function Problem() {
           <span>Apakah sudah disukai?</span>
         </h2>
         <p>
-          Ompreng yang kembali menyimpan jawaban. Sayur yang belum disentuh,
-          nasi yang tersisa, atau lauk yang selalu habis.
+          Ompreng yang kembali membawa jawaban. Sayur yang belum disentuh,
+          nasi yang tersisa, lauk yang selalu habis.
         </p>
         <p>
-          PiringCek membantu petugas mencatat pola itu, agar ahli gizi dapat
-          mengevaluasi menu dengan data yang lebih jelas.
+          PiringCek membantu petugas mencatat pola itu, sehingga ahli gizi bisa
+          menilai menu berdasarkan data, bukan perkiraan.
         </p>
         <div className="story-point">
           <span>
@@ -92,7 +92,7 @@ export function Problem() {
           <div>
             <h3>Dari sisa menjadi masukan</h3>
             <p>
-              Lihat komponen yang paling banyak tersisa dan hubungkan dengan
+              Lihat komponen yang paling banyak tersisa, lalu cocokkan dengan
               daya terima siswa.
             </p>
           </div>
@@ -104,7 +104,7 @@ export function Problem() {
           <div>
             <h3>Catat sekali, baca bersama</h3>
             <p>
-              Hasil scan terkumpul dalam riwayat dan rekap per kategori pangan.
+              Hasil scan masuk ke riwayat dan rekap per kategori pangan.
             </p>
           </div>
         </div>
@@ -121,9 +121,9 @@ export function HowItWorks() {
       <div className="page-width">
         <div className="section-heading">
           <h2>
-            Dari satu foto,
+            Tiga langkah,
             <br />
-            jadi langkah berikutnya.
+            dari ompreng ke rekap.
           </h2>
           <p>
             Alur sederhana untuk kesibukan di dapur.
@@ -148,8 +148,8 @@ export function HowItWorks() {
               <h3>Foto ompreng</h3>
             </div>
             <p>
-              Gunakan kamera perangkat atau unggah foto. Pilih sekolah dan
-              pastikan seluruh ompreng terlihat.
+              Pakai kamera HP atau unggah foto. Pilih sekolah, lalu pastikan
+              seluruh ompreng masuk bingkai.
             </p>
           </li>
           <li>
@@ -176,8 +176,8 @@ export function HowItWorks() {
               <h3>Periksa setiap sekat</h3>
             </div>
             <p>
-              Tinjau estimasi sisa, gram, dan gizi. Koreksi angka bila
-              diperlukan sebelum menyimpan.
+              Cek estimasi sisa, gram, dan gizi. Kalau ada yang meleset,
+              koreksi dulu sebelum disimpan.
             </p>
           </li>
           <li>
@@ -209,13 +209,13 @@ export function HowItWorks() {
               <h3>Baca pola, unduh rekap</h3>
             </div>
             <p>
-              Pantau tren sisa dan menu yang perlu dievaluasi. Unduh rekap untuk
-              kebutuhan pencatatan dapur.
+              Pantau tren sisa dan menu yang perlu dievaluasi, lalu unduh
+              rekapnya untuk pencatatan dapur.
             </p>
           </li>
         </ol>
         <p className="workflow-note">
-          Preview ini menggunakan simulasi analisis dan data contoh. Hasilnya
+          Pratinjau ini memakai simulasi analisis dan data contoh. Hasilnya
           bukan pengukuran AI atas foto.
         </p>
       </div>
@@ -236,8 +236,8 @@ export function Regulation() {
         </h2>
         <p>
           Rekap mengelompokkan berat sisa dalam kilogram, keterangan menu, dan
-          daya terima siswa—mengikuti kebutuhan pencatatan Pasal 6 pada PRD
-          PiringCek.
+          daya terima siswa, mengikuti kebutuhan pendataan Pasal 6 Peraturan
+          BGN No. 1/2026.
         </p>
         <small>Rekap data pendukung, bukan format laporan resmi BGN.</small>
       </div>
@@ -267,21 +267,21 @@ export function Users() {
           {
             Icon: Smartphone,
             title: "Petugas pencatat",
-            desc: "Foto dan catat ompreng yang kembali. Bisa dilakukan langsung dari HP.",
+            desc: "Foto dan catat ompreng yang kembali, langsung dari HP.",
             link: "/scan/",
             label: "Coba scan",
           },
           {
             Icon: Laptop,
-            title: "Ahli gizi & kepala SPPG",
+            title: "Ahli gizi dan kepala SPPG",
             desc: "Tinjau tren, evaluasi menu, dan siapkan rekap sisa pangan.",
             link: "/insight/",
-            label: "Lihat insight",
+            label: "Lihat analisis",
           },
           {
             Icon: QrCode,
             title: "Siswa & pendamping",
-            desc: "Ceritakan rasa makanan melalui formulir daya terima yang sederhana.",
+            desc: "Beri tahu rasa makan siang hari ini lewat formulir singkat.",
             link: "/daya-terima/",
             label: "Buka formulir",
           },
@@ -393,7 +393,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 Tim PiringCek · Universitas Primakara · SEVENT X 2026</span>
-          <span>Preview UI dengan data contoh</span>
+          <span>Pratinjau antarmuka dengan data contoh</span>
         </div>
       </div>
     </footer>

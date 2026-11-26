@@ -32,8 +32,9 @@ export function Hero() {
             </span>
           </h1>
           <p>
-            Kenali yang tersisa. Perbaiki menu berikutnya. Bantu lebih banyak
-            gizi sampai ke anak, dimulai dari satu foto ompreng.
+            Lihat apa yang tersisa di ompreng dan perbaiki menu berikutnya,
+            supaya lebih banyak gizi benar-benar sampai ke anak. Prototipe
+            simulasi, mulai dari satu foto ompreng.
           </p>
           <div className="hero-actions">
             <Link href="/masuk/" className="btn btn-primary">
@@ -47,14 +48,14 @@ export function Hero() {
             </a>
           </div>
           <div className="hero-reassurance">
-            <Check size={15} /> Tanpa akun <span>·</span> Demo gratis{" "}
+            <Check size={15} /> Tanpa akun <span>·</span> Demo terbuka{" "}
             <span>·</span> Untuk dapur MBG
           </div>
         </div>
         <div className="hero-visual">
           <div className="photo-heading">
             <span>
-              <span className="live-dot" /> DARI DAPUR, UNTUK MASA DEPAN
+              <span className="live-dot" /> DARI DAPUR MBG
             </span>
             <Leaf size={19} />
           </div>
@@ -76,7 +77,7 @@ export function Hero() {
           </figure>
           <div className="photo-bottom">
             <ScanLine size={18} />
-            <span>Satu ompreng. Banyak cerita.</span>
+            <span>Satu foto untuk satu ompreng.</span>
             <span className="photo-count">01 / MBG</span>
           </div>
           <div className="sample-readout">
@@ -119,7 +120,7 @@ export function Hero() {
               <span>{sample.gram.toLocaleString("id-ID")} g</span>
             </div>
             <Link href="/scan/">
-              Coba alur scan <ArrowRight size={15} />
+              Coba simulasi scan <ArrowRight size={15} />
             </Link>
           </div>
         </div>
@@ -149,7 +150,7 @@ export function Hero() {
         <div className="sdg-label">
           <span>SDG 2</span>
           <span>SDG 12</span>
-          <small>Gizi baik. Konsumsi bijak.</small>
+          <small>Tanpa Kelaparan · Konsumsi Bertanggung Jawab</small>
         </div>
       </div>
     </section>

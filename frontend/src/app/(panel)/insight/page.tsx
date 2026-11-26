@@ -38,8 +38,8 @@ export default function Insight() {
   return (
     <>
       <PageHead
-        title="Insight menu"
-        desc={`Menu mana yang paling sering ditolak anak, ${fmtDate(days[0])} sampai ${fmtDate(days[days.length - 1], { day: "numeric", month: "short", year: "numeric" })}.`}
+        title="Analisis menu"
+        desc={`Menu mana yang paling sering tersisa di ompreng, ${fmtDate(days[0])} sampai ${fmtDate(days[days.length - 1], { day: "numeric", month: "short", year: "numeric" })}.`}
       />
 
       <div className="mb-6 flex flex-wrap items-end gap-3">
@@ -88,7 +88,7 @@ export default function Insight() {
             className="mb-3 flex items-center gap-2 text-[17px] font-bold"
           >
             <Sparkles className="h-[18px] w-[18px] text-info" aria-hidden />{" "}
-            Rekomendasi otomatis
+            Saran perbaikan menu
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {recs.map((r, i) => (
@@ -124,7 +124,7 @@ export default function Insight() {
             ))}
           </div>
           <p className="mt-2.5 text-[12.5px] text-ink-3">
-            Rekomendasi disusun dari data sisa dan daya terima. Keputusan menu
+            Saran ini disusun dari data sisa dan daya terima. Keputusan menu
             tetap di tangan ahli gizi.
           </p>
         </section>

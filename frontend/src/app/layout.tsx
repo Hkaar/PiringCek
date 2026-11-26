@@ -5,11 +5,11 @@ import { StoreProvider } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: {
-    default: "PiringCek: data sisa makanan MBG dari satu foto",
+    default: "PiringCek: simulasi pencatatan sisa makanan MBG per ompreng",
     template: "%s · PiringCek",
   },
   description:
-    "PiringCek membaca sisa makanan di tiap sekat ompreng dari satu foto, menghitungnya dalam kilogram dan gizi yang terbuang, lalu menyusun rekap data sesuai Peraturan BGN No. 1/2026 Pasal 6.",
+    "Prototipe PiringCek: simulasi pencatatan sisa makanan MBG per sekat ompreng, lengkap dengan rekap kilogram dan daya terima. Memakai data contoh.",
 };
 
 export const viewport: Viewport = {

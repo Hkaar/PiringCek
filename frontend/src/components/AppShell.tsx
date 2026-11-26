@@ -21,7 +21,7 @@ const NAV = [
   { href: "/dasbor/", label: "Dasbor", icon: LayoutDashboard },
   { href: "/scan/", label: "Scan ompreng", icon: Camera },
   { href: "/riwayat/", label: "Riwayat", icon: History },
-  { href: "/insight/", label: "Insight menu", icon: BarChart3 },
+  { href: "/insight/", label: "Analisis menu", icon: BarChart3 },
   { href: "/rekap/", label: "Rekap Pasal 6", icon: FileSpreadsheet },
   { href: "/menu/", label: "Menu & gramasi", icon: Settings2 },
 ];
@@ -30,7 +30,7 @@ const MOBILE = [
   { href: "/dasbor/", label: "Dasbor", icon: LayoutDashboard },
   { href: "/riwayat/", label: "Riwayat", icon: History },
   null,
-  { href: "/insight/", label: "Insight", icon: BarChart3 },
+  { href: "/insight/", label: "Analisis", icon: BarChart3 },
   { href: "/rekap/", label: "Rekap", icon: ClipboardList },
 ];
 

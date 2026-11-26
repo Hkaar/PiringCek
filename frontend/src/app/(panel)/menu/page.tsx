@@ -55,10 +55,10 @@ export default function MenuPage() {
           aria-hidden
         />
         <p>
-          Nilai gizi per 100 g di bawah adalah nilai contoh. Untuk pemakaian
-          nyata, isi dari Tabel Komposisi Pangan Indonesia (TKPI). Pengaturan
-          ini disimpan di perangkat untuk pratinjau. Pada demo ini, gramasi
-          belum diterapkan pada perhitungan scan.
+          Nilai gizi per 100 g di bawah hanyalah contoh. Untuk pemakaian nyata,
+          isi dari Tabel Komposisi Pangan Indonesia (TKPI). Pengaturan ini
+          tersimpan di perangkat Anda saja, dan pada demo ini gramasi belum
+          dipakai untuk menghitung hasil scan.
         </p>
       </div>
 
@@ -208,7 +208,7 @@ export default function MenuPage() {
               className="flex flex-wrap items-center gap-2 rounded-md border border-high/40 bg-high-soft px-3 py-2"
             >
               <span className="text-[14px] font-semibold text-high">
-                Hapus semua scan dan jawaban siswa yang kamu tambahkan di demo?
+                Hapus semua scan dan jawaban siswa yang Anda tambahkan di demo?
               </span>
               <button
                 type="button"

@@ -139,7 +139,7 @@ function DayaTerimaFlow() {
                 Terima kasih!
               </h1>
               <p className="mx-auto mt-2 max-w-[28ch] text-[18px] text-ink-2">
-                Jawabanmu bikin menu besok lebih enak.
+                Jawabanmu membantu kami menilai menu.
               </p>
               <button
                 className="btn btn-outline mt-8 h-14 px-6 text-[16px]"
@@ -163,7 +163,7 @@ function DayaTerimaFlow() {
               Pilih satu wajah untuk tiap makanan. Tidak ada jawaban yang salah.
             </p>
             <p className="mt-3 text-[12px] text-ink-3">
-              Formulir demo · jawaban hanya tersimpan di perangkat ini.
+              Formulir demo: jawabanmu hanya tersimpan di perangkat ini.
             </p>
             <p className="num mt-1 text-[13.5px] text-ink-3">
               {fmtDate(TODAY, {

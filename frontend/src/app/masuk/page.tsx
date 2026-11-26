@@ -24,7 +24,7 @@ export default function Masuk() {
     setTimeout(() => {
       setBusy(false);
       setErr(
-        "Login akun belum tersedia pada preview ini. Gunakan tombol Masuk sebagai demo.",
+        "Masuk dengan akun belum tersedia pada pratinjau ini. Tekan “Masuk sebagai demo” untuk mencoba.",
       );
     }, 700);
   };
@@ -54,7 +54,7 @@ export default function Masuk() {
             Masuk sebagai demo
           </button>
           <p className="mt-2 text-center text-[13px] text-ink-3">
-            Tanpa akun. Berisi data contoh SPPG Denpasar Barat 03.
+            Tanpa akun. Memakai data contoh SPPG Denpasar Barat 03.
           </p>
 
           <div className="my-7 flex items-center gap-3 text-[13px] text-ink-3">
@@ -168,8 +168,8 @@ export default function Masuk() {
           <h2>Gizi yang baik dimulai dari perhatian kecil.</h2>
           <div>
             <p>
-              Kenali yang tersisa hari ini, untuk sajian yang lebih disukai esok
-              hari.
+              Pahami apa yang tersisa hari ini, supaya sajian esok hari lebih
+              disukai.
             </p>
             <small>Foto makanan ilustratif · Unsplash</small>
           </div>

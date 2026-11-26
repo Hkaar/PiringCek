@@ -81,7 +81,7 @@ export default function Rekap() {
       <div className="no-print">
         <PageHead
           title="Rekap data sisa pangan"
-          desc="Berat sisa per kategori pangan dan skor daya terima, siap diunduh untuk laporan."
+          desc="Berat sisa per kategori pangan dan skor daya terima, siap diunduh sebagai data pendukung."
         >
           <button onClick={() => window.print()} className="btn btn-outline">
             <Printer className="h-[18px] w-[18px]" aria-hidden /> Unduh PDF
@@ -259,13 +259,13 @@ export default function Rekap() {
         </div>
 
         <footer className="border-t border-line bg-info-soft/60 px-5 py-4 text-[13.5px] leading-relaxed text-ink-2 md:px-7">
-          <strong className="text-ink">Dasar hukum.</strong> Pasal 6 Peraturan
-          BGN No. 1/2026 mewajibkan petugas SPPG mendata sisa pangan: berat per
-          kategori pangan dalam kilogram, dengan keterangan bahan atau menu,
-          serta daya terima penerima melalui kuesioner skala 1–5. Pasal 6 tidak
-          menetapkan format laporan khusus; dokumen ini adalah rekap data untuk
-          keperluan tersebut. Berat sisa dihitung dari persen sisa hasil foto
-          dikali gramasi porsi.
+          <strong className="text-ink">Acuan.</strong> Rekap ini mengacu pada
+          Pasal 6 Peraturan BGN No. 1/2026 tentang pendataan sisa pangan:
+          berat per kategori pangan dalam kilogram, keterangan bahan atau menu,
+          dan daya terima penerima pada skala 1–5. Pasal 6 tidak menetapkan
+          format laporan khusus, jadi dokumen ini adalah rekap data pendukung.
+          Berat sisa dihitung dari persen sisa per sekat dikali gramasi porsi;
+          pada pratinjau ini persen sisa berasal dari simulasi.
         </footer>
       </article>
     </>

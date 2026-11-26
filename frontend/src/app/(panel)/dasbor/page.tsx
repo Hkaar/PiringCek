@@ -46,7 +46,7 @@ export default function Dasbor() {
 
   const kpis = [
     {
-      label: "Ompreng discan hari ini",
+      label: "Ompreng di-scan hari ini",
       value: fmt(today.count),
       unit: "ompreng",
       diff: today.count - yesterday.count,
@@ -119,11 +119,11 @@ export default function Dasbor() {
         <section className="panel grid place-items-center px-6 py-14 text-center">
           <Camera className="h-9 w-9 text-ink-3" aria-hidden />
           <h2 className="mt-4 text-xl font-bold">
-            Belum ada ompreng discan hari ini
+            Belum ada ompreng yang di-scan hari ini
           </h2>
           <p className="mt-1.5 max-w-[44ch] text-ink-2">
-            Foto ompreng pertama yang kembali dari sekolah. Angka di halaman ini
-            terisi otomatis.
+            Mulai dari ompreng pertama yang kembali dari sekolah. Angka di
+            halaman ini akan terisi otomatis.
           </p>
           <Link href="/scan/" className="btn btn-primary mt-6">
             <Camera className="h-[18px] w-[18px]" aria-hidden /> Scan ompreng
@@ -206,7 +206,7 @@ export default function Dasbor() {
                   href="/insight/"
                   className="font-semibold text-brand underline"
                 >
-                  Lihat rekomendasi
+                  Lihat saran
                 </Link>
               </p>
             </section>
@@ -227,7 +227,7 @@ export default function Dasbor() {
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-[13.5px]">
                 <div>
-                  <dt className="text-ink-3">Hari terbaik</dt>
+                  <dt className="text-ink-3">Sisa paling sedikit</dt>
                   <dd className="num font-semibold">
                     {(() => {
                       const b = [...tr].sort((a, b) => a.pct - b.pct)[0];
@@ -236,7 +236,7 @@ export default function Dasbor() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-ink-3">Hari terburuk</dt>
+                  <dt className="text-ink-3">Sisa paling banyak</dt>
                   <dd className="num font-semibold">
                     {(() => {
                       const b = [...tr].sort((a, b) => b.pct - a.pct)[0];
@@ -252,7 +252,7 @@ export default function Dasbor() {
             <section className="panel p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-[17px] font-bold">
-                  3 menu paling ditolak minggu ini
+                  3 menu paling banyak tersisa minggu ini
                 </h2>
                 <Link
                   href="/insight/"
@@ -319,7 +319,7 @@ export default function Dasbor() {
                           </div>
                         ) : (
                           <span className="rounded-full bg-accent/15 px-2.5 py-1 text-[12.5px] font-bold text-ink">
-                            Belum discan
+                            Belum di-scan
                           </span>
                         )}
                         <ChevronRight
