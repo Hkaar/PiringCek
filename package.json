@@ -1,0 +1,13 @@
+{
+  "name": "piringcek-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix frontend start",
+    "test:api": "npm --prefix frontend run test:api",
+    "test:ai": "npm --prefix frontend run test:ai",
+    "seed:scans": "npm --prefix frontend run seed:scans",
+    "typecheck": "npm --prefix frontend run typecheck"
+  }
+}
