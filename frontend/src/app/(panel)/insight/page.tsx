@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Check, Minus, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { dishTable, lastDays } from "@/lib/agg";
 import {
@@ -25,6 +25,35 @@ export default function Insight() {
   const { scans, acceptance } = useStore();
   const [period, setPeriod] = useState(6);
   const [sch, setSch] = useState("");
+  const [tried, setTried] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    fetch("/api/insight/saran")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: Array<{ komponen_menu_id: string; status: string }>) => {
+        if (Array.isArray(data)) {
+          const map: Record<string, boolean> = {};
+          data.forEach((s) => {
+            if (s.status === "dicoba" || s.status === "diterapkan") {
+              map[s.komponen_menu_id] = true;
+            }
+          });
+          setTried(map);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleMarkTried = async (dishId: string) => {
+    setTried((prev) => ({ ...prev, [dishId]: true }));
+    try {
+      await fetch("/api/insight/saran", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dishId, status: "dicoba" }),
+      });
+    } catch {}
+  };
   const days = lastDays(period);
   const rows = useMemo(
     () => dishTable(scans, acceptance, days, sch || undefined),
@@ -97,9 +126,14 @@ export default function Insight() {
                 className={`rounded-lg border border-line p-5 ${i === 0 ? "bg-panel md:col-span-2 lg:grid lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8" : "bg-panel/60"}`}
               >
                 <div>
-                  <h3 className="text-[16px] font-bold">
-                    {dish(r.dishId).name}
-                  </h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[16px] font-bold">
+                      {dish(r.dishId).name}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 rounded bg-info-soft px-2 py-0.5 text-[11px] font-bold text-info">
+                      <Sparkles className="h-3 w-3" /> Saran AI
+                    </span>
+                  </div>
                   <div
                     className={`num mt-1 flex items-baseline gap-1.5 font-extrabold ${txt[levelOf(r.pct)]} ${i === 0 ? "text-[40px] leading-none" : "text-[24px]"}`}
                   >
@@ -119,6 +153,25 @@ export default function Insight() {
                     Dasar: {fmt(r.trays)} ompreng, {fmt(r.kg, 1)} kg sisa, daya
                     terima {fmt(r.acceptance, 1)}/5.
                   </p>
+                  <div className="mt-3">
+                    <button
+                      onClick={() => handleMarkTried(r.dishId)}
+                      disabled={tried[r.dishId]}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold transition-all ${
+                        tried[r.dishId]
+                          ? "bg-accent-soft text-accent cursor-default border border-accent/20"
+                          : "btn btn-outline hover:bg-ink hover:text-bg text-ink"
+                      }`}
+                    >
+                      {tried[r.dishId] ? (
+                        <>
+                          <Check className="h-4 w-4" aria-hidden /> Ditandai Dicoba
+                        </>
+                      ) : (
+                        "Tandai dicoba"
+                      )}
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

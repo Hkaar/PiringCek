@@ -1,0 +1,169 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum SlotType {
+  pokok
+  hewani
+  nabati
+  sayur
+  buah
+}
+
+enum ConfidenceLevel {
+  Tinggi
+  Sedang
+  Rendah
+}
+
+enum ImageQuality {
+  ok
+  buruk
+}
+
+enum ScanStatus {
+  draft
+  confirmed
+}
+
+enum SaranStatus {
+  baru
+  dicoba
+  diterapkan
+}
+
+model Sppg {
+  id         String       @id
+  nama       String
+  kota       String
+  alamat     String?
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updated_at DateTime     @default(now()) @updatedAt @map("updated_at")
+  sekolah    Sekolah[]
+  menuHarian MenuHarian[]
+  scans      Scan[]
+
+  @@map("sppg")
+}
+
+model Sekolah {
+  id             String       @id
+  sppgId         String       @map("sppg_id")
+  sppg           Sppg         @relation(fields: [sppgId], references: [id], onDelete: Cascade)
+  nama           String
+  jenjang        String
+  jumlahPenerima Int          @default(0) @map("jumlah_penerima")
+  bias           Int          @default(0)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+  scans          Scan[]
+  dayaTerima     DayaTerima[]
+
+  @@map("sekolah")
+}
+
+model KomponenMenu {
+  id             String       @id
+  nama           String
+  slot           SlotType
+  gramasiG       Decimal      @map("gramasi_g") @db.Decimal(6, 2)
+  porsiLabel     String?      @map("porsi_label")
+  energiKkal100g Decimal      @map("energi_kkal_100g") @db.Decimal(6, 2)
+  proteinG100g   Decimal      @map("protein_g_100g") @db.Decimal(6, 2)
+  baseWastePct   Int          @default(0) @map("base_waste_pct")
+  saranDefault   String?      @map("saran_default")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  menuHarian     MenuHarian[]
+  hasilSekat     HasilSekat[]
+  dayaTerima     DayaTerima[]
+  saranMenu      SaranMenu[]
+
+  @@map("komponen_menu")
+}
+
+model MenuHarian {
+  id             String       @id @default(uuid())
+  sppgId         String       @map("sppg_id")
+  sppg           Sppg         @relation(fields: [sppgId], references: [id], onDelete: Cascade)
+  tanggal        DateTime     @db.Date
+  posisiSekat    SlotType     @map("posisi_sekat")
+  komponenMenuId String       @map("komponen_menu_id")
+  komponenMenu   KomponenMenu @relation(fields: [komponenMenuId], references: [id])
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([sppgId, tanggal, posisiSekat], name: "uq_menu_harian")
+  @@map("menu_harian")
+}
+
+model Scan {
+  id           String          @id
+  sppgId       String?         @map("sppg_id")
+  sppg         Sppg?           @relation(fields: [sppgId], references: [id])
+  sekolahId    String          @map("sekolah_id")
+  sekolah      Sekolah         @relation(fields: [sekolahId], references: [id], onDelete: Cascade)
+  tanggal      DateTime        @db.Date
+  diambilPada  DateTime        @map("diambil_pada")
+  fotoUrl      String?         @map("foto_url")
+  confidence   ConfidenceLevel @default(Tinggi)
+  dikoreksi    Boolean         @default(false)
+  imageQuality ImageQuality    @default(ok) @map("image_quality")
+  status       ScanStatus      @default(confirmed)
+  catatan      String?
+  createdAt    DateTime        @default(now()) @map("created_at")
+  items        HasilSekat[]
+
+  @@index([tanggal])
+  @@index([sekolahId])
+  @@map("scan")
+}
+
+model HasilSekat {
+  id             String       @id @default(uuid())
+  scanId         String       @map("scan_id")
+  scan           Scan         @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  komponenMenuId String       @map("komponen_menu_id")
+  komponenMenu   KomponenMenu @relation(fields: [komponenMenuId], references: [id])
+  slot           SlotType
+  persenAi       Int          @map("persen_ai")
+  persenFinal    Int          @map("persen_final")
+  gramSisa       Decimal      @map("gram_sisa") @db.Decimal(8, 2)
+  kkalHilang     Decimal      @map("kkal_hilang") @db.Decimal(8, 2)
+  proteinHilang  Decimal      @map("protein_hilang") @db.Decimal(8, 2)
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([scanId])
+  @@index([komponenMenuId])
+  @@map("hasil_sekat")
+}
+
+model DayaTerima {
+  id             String       @id @default(uuid())
+  tanggal        DateTime     @db.Date
+  sekolahId      String       @map("sekolah_id")
+  sekolah        Sekolah      @relation(fields: [sekolahId], references: [id], onDelete: Cascade)
+  komponenMenuId String       @map("komponen_menu_id")
+  komponenMenu   KomponenMenu @relation(fields: [komponenMenuId], references: [id])
+  avgSkor        Decimal      @map("avg_skor") @db.Decimal(3, 2)
+  jumlahJawaban  Int          @default(1) @map("jumlah_jawaban")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([tanggal, sekolahId, komponenMenuId], name: "uq_daya_terima_harian")
+  @@index([tanggal, sekolahId])
+  @@map("daya_terima")
+}
+
+model SaranMenu {
+  id             String       @id @default(uuid())
+  komponenMenuId String       @map("komponen_menu_id")
+  komponenMenu   KomponenMenu @relation(fields: [komponenMenuId], references: [id])
+  isi            String
+  status         SaranStatus  @default(baru)
+  dibuatPada     DateTime     @default(now()) @map("dibuat_pada")
+
+  @@map("saran_menu")
+}
