@@ -137,20 +137,14 @@ Format JSON yang diwajibkan:
 
     const parsed: GeminiAnalyzeOutput = JSON.parse(textOutput);
 
-    // US-04: Jika AI mendeteksi foto bukan ompreng / terlalu gelap
-    if (parsed.tray_detected === false) {
-      return NextResponse.json(
-        {
-          message:
-            "Ompreng tidak terdeteksi pada foto. Pastikan memotret tegak lurus dari atas ompreng dengan cahaya cukup.",
-        },
-        { status: 422 },
-      );
-    }
-
-    const validConfidence: Confidence = ["Tinggi", "Sedang", "Rendah"].includes(parsed.confidence)
-      ? parsed.confidence
-      : "Sedang";
+    // US-04: Jika AI mendeteksi foto bukan ompreng atau berbayang, beri keyakinan Rendah
+    // agar operator tetap bisa melihat sekat dan mengoreksi secara manual
+    const isTray = parsed.tray_detected !== false;
+    const validConfidence: Confidence = !isTray
+      ? "Rendah"
+      : ["Tinggi", "Sedang", "Rendah"].includes(parsed.confidence)
+        ? parsed.confidence
+        : "Sedang";
 
     // Pastikan setiap menuId memiliki satu hasil sekat
     const items: ScanItem[] = menuIds.map((id) => {

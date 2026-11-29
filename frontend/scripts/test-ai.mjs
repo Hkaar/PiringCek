@@ -17,7 +17,9 @@ function loadApiKeyFromEnv() {
   for (const file of envFiles) {
     if (fs.existsSync(file)) {
       const content = fs.readFileSync(file, "utf8");
-      const match = content.match(/^\s*GEMINI_API_KEY\s*=\s*["']?([^\r\n"']+)["']?/m);
+      const match = content.match(
+        /^\s*GEMINI_API_KEY\s*=\s*["']?([^\r\n"']+)["']?/m,
+      );
       if (match && match[1]?.trim()) {
         return match[1].trim();
       }
@@ -33,12 +35,14 @@ if (!apiKey) {
   console.error("❌ ERROR: GEMINI_API_KEY tidak ditemukan!");
   console.log("\n👉 Ada 2 cara menjalankannya:");
   console.log("Cara 1 (Langsung): node scripts/test-ai.mjs <API_KEY_ANDA>");
-  console.log("Cara 2: Isi GEMINI_API_KEY=... di file frontend/.env lalu jalankan lagi.");
+  console.log(
+    "Cara 2: Isi GEMINI_API_KEY=... di file frontend/.env lalu jalankan lagi.",
+  );
   process.exit(1);
 }
 
 // 2. Jalur foto sampel ompreng
-const imagePath = path.resolve(__dirname, "../public/images/mbg-tray.jpg");
+const imagePath = path.resolve(__dirname, "../public/images/892510_1200.webp");
 
 if (!fs.existsSync(imagePath)) {
   console.error(`❌ File gambar tidak ditemukan di: ${imagePath}`);
@@ -139,11 +143,15 @@ async function testGeminiVision() {
 
     const parsed = JSON.parse(rawResult);
     console.log("\n📋 Ringkasan Analisis:");
-    console.log(`- Ompreng Terdeteksi : ${parsed.tray_detected ? "Ya ✅" : "Tidak ❌"}`);
+    console.log(
+      `- Ompreng Terdeteksi : ${parsed.tray_detected ? "Ya ✅" : "Tidak ❌"}`,
+    );
     console.log(`- Tingkat Keyakinan  : ${parsed.confidence}`);
     console.log("- Rincian Sisa Sekat :");
     parsed.items?.forEach((item) => {
-      console.log(`   • [${item.slot.toUpperCase()}] ${item.dishId}: ${item.pct}% sisa`);
+      console.log(
+        `   • [${item.slot.toUpperCase()}] ${item.dishId}: ${item.pct}% sisa`,
+      );
     });
     if (parsed.notes) console.log(`- Catatan AI         : "${parsed.notes}"`);
     console.log("");
