@@ -22,12 +22,13 @@ const PERIODS = [
 ];
 
 export default function Insight() {
-  const { scans, acceptance } = useStore();
+  const { scans, acceptance, remote } = useStore();
   const [period, setPeriod] = useState(6);
   const [sch, setSch] = useState("");
   const [tried, setTried] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    if (!remote) return;
     fetch("/api/insight/saran")
       .then((res) => (res.ok ? res.json() : []))
       .then((data: Array<{ komponen_menu_id: string; status: string }>) => {
@@ -42,10 +43,11 @@ export default function Insight() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [remote]);
 
   const handleMarkTried = async (dishId: string) => {
     setTried((prev) => ({ ...prev, [dishId]: true }));
+    if (!remote) return;
     try {
       await fetch("/api/insight/saran", {
         method: "PATCH",
