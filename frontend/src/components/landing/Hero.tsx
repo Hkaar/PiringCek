@@ -45,7 +45,7 @@ export function Hero() {
             simulasi, mulai dari satu foto ompreng.
           </motion.p>
           <motion.div className="hero-actions" variants={rise}>
-            <Link href="/masuk/" className="btn btn-primary">
+            <Link href="/masuk/" className="btn btn-primary btn-lg">
               Coba PiringCek <ArrowUpRight size={19} />
             </Link>
             <a href="#cara-kerja" className="hero-secondary">
@@ -56,8 +56,8 @@ export function Hero() {
             </a>
           </motion.div>
           <motion.div className="hero-reassurance" variants={rise}>
-            <Check size={15} /> Tanpa akun <span>·</span> Demo terbuka{" "}
-            <span>·</span> Untuk dapur MBG
+            <Check size={15} /> Tanpa akun <span aria-hidden>·</span> Demo
+            terbuka <span aria-hidden>·</span> Untuk dapur MBG
           </motion.div>
         </motion.div>
         <motion.div
@@ -91,7 +91,9 @@ export function Hero() {
           <div className="photo-bottom">
             <ScanLine size={18} />
             <span>Satu foto untuk satu ompreng.</span>
-            <span className="photo-count">01 / MBG</span>
+            <span className="photo-count" aria-hidden>
+              01 / MBG
+            </span>
           </div>
           <motion.div
             className="sample-readout"
@@ -124,7 +126,7 @@ export function Hero() {
                 </button>
               ))}
             </div>
-            <div className="sample-result" aria-live="polite">
+            <div className="sample-result" aria-hidden>
               <div>
                 <strong>
                   <Counter value={sample.pct} />
@@ -137,6 +139,9 @@ export function Hero() {
               </div>
               <span>{sample.gram.toLocaleString("id-ID")} g</span>
             </div>
+            <p className="sr-only" aria-live="polite">
+              {`${sample.name}: ${sample.pct}% porsi tersisa, ${sample.gram.toLocaleString("id-ID")} gram`}
+            </p>
             <Link href="/scan/">
               Coba simulasi scan <ArrowRight size={15} />
             </Link>

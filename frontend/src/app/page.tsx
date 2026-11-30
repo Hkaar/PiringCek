@@ -19,7 +19,7 @@ export default function Home() {
         Lewati ke konten
       </a>
       <SiteHeader />
-      <main id="utama">
+      <main id="utama" tabIndex={-1}>
         <Hero />
         <Problem />
         <HowItWorks />

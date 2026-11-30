@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -16,7 +16,7 @@ import {
   QrCode,
 } from "lucide-react";
 import { Logo, ThemeToggle } from "@/components/ui";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   EASE,
   groupOnView,
@@ -26,13 +26,37 @@ import {
 } from "@/components/motion";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        btnRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header className="site-header">
       <div className="page-width header-inner">
         <Link href="/" aria-label="PiringCek, beranda">
           <Logo />
         </Link>
+        <button
+          ref={btnRef}
+          type="button"
+          className="mobile-menu"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
+          aria-expanded={open}
+          aria-controls="landing-nav"
+        >
+          {open ? <X /> : <Menu />}
+        </button>
         <nav
+          id="landing-nav"
           aria-label="Navigasi halaman"
           className={open ? "landing-nav is-open" : "landing-nav"}
         >
@@ -51,14 +75,6 @@ export function SiteHeader() {
           <Link href="/masuk/" className="btn btn-primary">
             Coba demo <ArrowUpRight size={16} />
           </Link>
-          <button
-            className="mobile-menu"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
-            aria-expanded={open}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
         </div>
       </div>
     </header>
@@ -124,6 +140,7 @@ export function Problem() {
   );
 }
 export function HowItWorks() {
+  const reduce = useReducedMotion();
   return (
     <section id="cara-kerja" className="workflow-section">
       <div className="page-width">
@@ -174,12 +191,16 @@ export function HowItWorks() {
                   <span>{name}</span>
                   <strong>{pct}%</strong>
                   <i>
-                    <motion.b
-                      initial={{ width: 0 }}
-                      whileInView={{ width: pct + "%" }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
-                    />
+                    {reduce ? (
+                      <b style={{ width: pct + "%" }} />
+                    ) : (
+                      <motion.b
+                        initial={{ width: 0 }}
+                        whileInView={{ width: pct + "%" }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
+                      />
+                    )}
                   </i>
                 </div>
               ))}
@@ -319,7 +340,10 @@ export function Users() {
 }
 export function ClosingCta() {
   return (
-    <motion.section className="closing-section page-width" {...revealOnView()}>
+    <motion.section
+      className="closing-section on-forest page-width"
+      {...revealOnView()}
+    >
       <div>
         <Leaf size={30} />
         <h2>
@@ -332,13 +356,13 @@ export function ClosingCta() {
           <br />
           Jelajahi alur PiringCek tanpa membuat akun.
         </p>
-        <Link href="/masuk/" className="btn">
+        <Link href="/masuk/" className="btn btn-lg">
           Mulai demo sekarang <ArrowUpRight size={20} />
         </Link>
       </div>
       <img
         src="/images/vegetables.jpg"
-        alt="Sajian sayuran segar berwarna-warni"
+        alt=""
         width="1000"
         height="1000"
         loading="lazy"
@@ -377,7 +401,7 @@ const FOOTER_NAV: { title: string; links: [string, string, boolean?][] }[] = [
 ];
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer on-forest">
       <div className="page-width">
         <motion.div className="footer-top" {...groupOnView(0.1)}>
           <motion.div className="footer-brand" variants={rise}>
@@ -389,15 +413,20 @@ export function SiteFooter() {
               Coba demo <ArrowUpRight size={16} />
             </Link>
           </motion.div>
-          {FOOTER_NAV.map((group) => (
-            <motion.nav key={group.title} aria-label={group.title} variants={rise}>
-              <h2>{group.title}</h2>
+          {FOOTER_NAV.map((group, i) => (
+            <motion.nav
+              key={group.title}
+              aria-labelledby={`foot-${i}`}
+              variants={rise}
+            >
+              <h2 id={`foot-${i}`}>{group.title}</h2>
               <ul>
                 {group.links.map(([href, label, external]) => (
                   <li key={href}>
                     {external ? (
                       <a href={href} target="_blank" rel="noreferrer">
                         {label} <ArrowUpRight size={13} />
+                        <span className="sr-only"> (membuka tab baru)</span>
                       </a>
                     ) : (
                       <Link href={href}>{label}</Link>
