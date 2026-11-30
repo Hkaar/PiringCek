@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import {
   AlertCircle,
   Calendar,
@@ -19,7 +19,6 @@ import {
   Sparkles,
   Trash2,
   Utensils,
-  X,
 } from "lucide-react";
 import {
   DISHES,
@@ -32,7 +31,13 @@ import {
   type Dish,
   type Slot,
 } from "@/lib/data";
-import { PageHead } from "@/components/ui";
+import { Modal, PageHead } from "@/components/ui";
+
+const TAB_DEFS = [
+  { id: "jadwal", label: "Jadwal Siklus Mingguan (7 Hari)", icon: CalendarDays },
+  { id: "tanggal", label: "Lihat Menu per Tanggal", icon: Calendar },
+  { id: "gramasi", label: "Standar Gramasi & Nilai Gizi", icon: Scale },
+] as const;
 
 const DAYS_NAMES = [
   { id: 1, name: "Senin", short: "Sen" },
@@ -632,6 +637,21 @@ export default function MenuPage() {
     }
   };
 
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const n = TAB_DEFS.length;
+    const i = TAB_DEFS.findIndex((t) => t.id === activeTab);
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % n;
+    else if (e.key === "ArrowLeft") next = (i - 1 + n) % n;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = n - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    const id = TAB_DEFS[next].id;
+    setActiveTab(id);
+    document.getElementById(`tab-${id}`)?.focus();
+  };
+
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -653,46 +673,47 @@ export default function MenuPage() {
       </div>
 
       {/* Navigasi Tab */}
-      <div className="mb-6 mt-2 flex flex-wrap gap-2 border-b border-line pb-3">
-        <button
-          onClick={() => setActiveTab("jadwal")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14.5px] font-bold transition-colors ${
-            activeTab === "jadwal"
-              ? "bg-ink text-bg shadow-sm"
-              : "text-ink-2 hover:bg-sunken hover:text-ink"
-          }`}
-        >
-          <CalendarDays className="h-4 w-4" aria-hidden />
-          Jadwal Siklus Mingguan (7 Hari)
-        </button>
-        <button
-          onClick={() => setActiveTab("tanggal")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14.5px] font-bold transition-colors ${
-            activeTab === "tanggal"
-              ? "bg-ink text-bg shadow-sm"
-              : "text-ink-2 hover:bg-sunken hover:text-ink"
-          }`}
-        >
-          <Calendar className="h-4 w-4" aria-hidden />
-          Lihat Menu per Tanggal
-        </button>
-        <button
-          onClick={() => setActiveTab("gramasi")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14.5px] font-bold transition-colors ${
-            activeTab === "gramasi"
-              ? "bg-ink text-bg shadow-sm"
-              : "text-ink-2 hover:bg-sunken hover:text-ink"
-          }`}
-        >
-          <Scale className="h-4 w-4" aria-hidden />
-          Standar Gramasi & Nilai Gizi
-        </button>
+      <div
+        role="tablist"
+        aria-label="Bagian pengaturan menu"
+        onKeyDown={handleTabKeyDown}
+        className="mb-6 mt-2 flex flex-wrap gap-2 border-b border-line pb-3"
+      >
+        {TAB_DEFS.map(({ id, label, icon: Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={active}
+              aria-controls={`panel-${id}`}
+              tabIndex={active ? 0 : -1}
+              onClick={() => setActiveTab(id)}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-bold transition-colors ${
+                active
+                  ? "bg-brand text-brand-ink shadow-sm"
+                  : "text-ink-2 hover:bg-sunken hover:text-ink"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: JADWAL SIKLUS MINGGUAN */}
       {activeTab === "jadwal" && (
-        <div className="space-y-6">
-          <div className="flex items-start gap-3 rounded-lg border border-line bg-brand-soft/50 p-4 text-[13.5px] text-ink-2">
+        <div
+          role="tabpanel"
+          id="panel-jadwal"
+          aria-labelledby="tab-jadwal"
+          tabIndex={0}
+          className="space-y-6"
+        >
+          <div className="flex items-start gap-3 rounded-lg border border-line bg-brand-soft/50 p-4 text-[14px] text-ink-2">
             <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
             <div>
               <p className="font-semibold text-ink">
@@ -708,8 +729,8 @@ export default function MenuPage() {
 
           {scheduleToast && (
             <div
-              role="alert"
-              className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-[14px] font-semibold text-white shadow-sm animate-in fade-in"
+              role="status"
+              className="flex items-center gap-2 rounded-lg border border-brand/25 bg-brand-soft px-4 py-3 text-[14px] font-semibold text-brand"
             >
               <Check className="h-5 w-5 shrink-0" aria-hidden />
               <span>{scheduleToast}</span>
@@ -731,7 +752,7 @@ export default function MenuPage() {
                 <button
                   type="button"
                   onClick={handleResetSchedule}
-                  className="btn btn-outline text-xs h-9 px-3 gap-1.5"
+                  className="btn btn-outline text-[13px] px-3 gap-1.5"
                   title="Kembalikan ke standar rotasi BGN"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden />
@@ -741,7 +762,7 @@ export default function MenuPage() {
                   type="button"
                   onClick={handleSaveSchedule}
                   disabled={savingSchedule}
-                  className="btn btn-primary h-9 px-4 text-xs gap-1.5"
+                  className="btn btn-primary px-4 text-[13px] gap-1.5"
                 >
                   <Save className="h-3.5 w-3.5" aria-hidden />
                   {savingSchedule ? "Menyimpan ke DB…" : "Simpan Jadwal"}
@@ -757,6 +778,7 @@ export default function MenuPage() {
                   <button
                     key={d.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedDay(d.id)}
                     className={`flex flex-col items-center justify-center rounded-lg p-2 sm:py-2.5 transition-all relative ${
                       isSelected
@@ -766,23 +788,23 @@ export default function MenuPage() {
                   >
                     {dateInfo?.isToday && (
                       <span
-                        className={`absolute -top-2 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-full ${
+                        className={`absolute -top-2 left-1/2 -translate-x-1/2 text-[12px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-full ${
                           isSelected
-                            ? "bg-ink text-bg shadow-xs"
-                            : "bg-brand text-brand-ink shadow-xs"
+                            ? "bg-ink text-bg shadow-sm"
+                            : "bg-brand text-brand-ink shadow-sm"
                         }`}
                       >
                         Hari Ini
                       </span>
                     )}
-                    <span className="text-[11px] uppercase tracking-wider opacity-80">
+                    <span className="text-[12px] uppercase tracking-wider">
                       {d.short}
                     </span>
                     <span className="text-[13px] sm:text-[14px] font-extrabold leading-tight">
                       {d.name}
                     </span>
                     <span
-                      className={`text-[11px] mt-0.5 font-semibold ${
+                      className={`text-[12px] mt-0.5 font-semibold ${
                         isSelected ? "text-brand-ink/90" : "text-ink-3"
                       }`}
                     >
@@ -805,7 +827,7 @@ export default function MenuPage() {
                     {DAYS_NAMES.find((d) => d.id === selectedDay)?.name}
                   </h3>
                   {weekDates[selectedDay] && (
-                    <span className="text-[12.5px] font-semibold text-ink-3 bg-sunken border border-line px-2.5 py-0.5 rounded-md">
+                    <span className="text-[13px] font-semibold text-ink-3 bg-sunken border border-line px-2.5 py-0.5 rounded-md">
                       {weekDates[selectedDay].fullDate}
                     </span>
                   )}
@@ -816,7 +838,7 @@ export default function MenuPage() {
                     setAddError(null);
                     setShowAddModal(true);
                   }}
-                  className="text-[12.5px] font-semibold text-brand hover:underline inline-flex items-center gap-1"
+                  className="text-[13px] font-semibold text-brand hover:underline inline-flex min-h-[44px] items-center gap-1"
                 >
                   <Plus className="h-3.5 w-3.5" /> Menu Belum Ada? Tambah Baru
                 </button>
@@ -834,7 +856,10 @@ export default function MenuPage() {
                     >
                       {/* Label Sekat */}
                       <div className="flex items-center gap-3 sm:w-48 shrink-0">
-                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-bg border border-line text-lg shadow-xs">
+                        <span
+                          aria-hidden
+                          className="grid h-9 w-9 place-items-center rounded-lg bg-bg border border-line text-lg shadow-sm"
+                        >
                           {slot === "pokok"
                             ? "🍚"
                             : slot === "hewani"
@@ -846,10 +871,10 @@ export default function MenuPage() {
                                   : "🍌"}
                         </span>
                         <div>
-                          <span className="block text-[13.5px] font-bold text-ink">
+                          <span className="block text-[14px] font-bold text-ink">
                             {SLOT_LABEL[slot]}
                           </span>
-                          <span className="block text-[11px] font-medium text-ink-3 uppercase tracking-wider">
+                          <span className="block text-[12px] font-medium text-ink-3 uppercase tracking-wider">
                             Sekat {slot}
                           </span>
                         </div>
@@ -862,7 +887,8 @@ export default function MenuPage() {
                           onChange={(e) =>
                             updateDaySlot(selectedDay, slot, e.target.value)
                           }
-                          className="field w-full text-[14px] font-semibold h-10"
+                          aria-label={`Menu sekat ${SLOT_LABEL[slot]}`}
+                          className="field w-full text-[14px] font-semibold"
                         >
                           {slotDishes.map((d) => (
                             <option key={d.id} value={d.id}>
@@ -874,7 +900,7 @@ export default function MenuPage() {
                       </div>
 
                       {/* Info Gizi & Tombol Edit */}
-                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:w-60 shrink-0 text-[12.5px]">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:w-60 shrink-0 text-[13px]">
                         <span className="font-semibold text-ink-2">
                           {dish(currentDishId)?.kkal} kkal •{" "}
                           {dish(currentDishId)?.protein}g protein
@@ -888,7 +914,7 @@ export default function MenuPage() {
                               );
                               if (target) openEditModal(target);
                             }}
-                            className="btn btn-secondary h-8 px-2.5 text-xs font-semibold gap-1 hover:border-brand hover:text-brand shrink-0"
+                            className="btn btn-outline px-2.5 text-[13px] font-semibold gap-1 hover:border-brand hover:text-brand shrink-0"
                             title="Edit informasi hidangan ini"
                           >
                             <Pencil className="h-3 w-3" />
@@ -910,11 +936,11 @@ export default function MenuPage() {
                 Pratinjau Matriks Siklus Mingguan (Senin – Minggu)
               </h3>
               <span className="text-[12px] text-ink-3">
-                Klik baris hari mana saja untuk mengedit
+                Pilih nama hari mana saja untuk mengedit
               </span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] text-left text-[13.5px]">
+              <table className="w-full min-w-[700px] text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-line bg-sunken/60 text-[12px] font-bold text-ink-3">
                     <th className="px-3 py-2.5">Hari</th>
@@ -931,17 +957,22 @@ export default function MenuPage() {
                     return (
                       <tr
                         key={d.id}
-                        onClick={() => setSelectedDay(d.id)}
-                        className={`cursor-pointer hover:bg-brand-soft/20 transition-colors ${
+                        className={`hover:bg-brand-soft/20 transition-colors ${
                           selectedDay === d.id
                             ? "bg-brand-soft/30 font-semibold"
                             : ""
                         }`}
                       >
                         <td className="px-3 py-2.5 font-bold text-ink">
-                          <div className="flex flex-col">
-                            <span>{d.name}</span>
-                            <span className="text-[11px] font-normal text-ink-3">
+                          <div className="flex flex-col items-start">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedDay(d.id)}
+                              className="min-h-[44px] font-semibold text-brand underline-offset-2 hover:underline"
+                            >
+                              {d.name}
+                            </button>
+                            <span className="text-[12px] font-normal text-ink-3">
                               {weekDates[d.id]?.displayDate}
                             </span>
                           </div>
@@ -973,7 +1004,13 @@ export default function MenuPage() {
 
       {/* TAB 2: LIHAT & ATUR MENU PER TANGGAL */}
       {activeTab === "tanggal" && (
-        <div className="space-y-6">
+        <div
+          role="tabpanel"
+          id="panel-tanggal"
+          aria-labelledby="tab-tanggal"
+          tabIndex={0}
+          className="space-y-6"
+        >
           {/* Header & Date Selector Card */}
           <div className="panel p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1017,10 +1054,10 @@ export default function MenuPage() {
                 onClick={() =>
                   setLookupDate(new Date().toLocaleDateString("sv-SE"))
                 }
-                className={`btn h-8 px-3 text-xs font-semibold ${
+                className={`btn px-3 text-[13px] font-semibold ${
                   lookupDate === new Date().toLocaleDateString("sv-SE")
                     ? "btn-primary"
-                    : "btn-secondary"
+                    : "btn-outline"
                 }`}
               >
                 Hari Ini
@@ -1032,11 +1069,11 @@ export default function MenuPage() {
                   d.setDate(d.getDate() - 1);
                   setLookupDate(d.toLocaleDateString("sv-SE"));
                 }}
-                className={`btn h-8 px-3 text-xs font-semibold ${
+                className={`btn px-3 text-[13px] font-semibold ${
                   lookupDate ===
                   new Date(Date.now() - 86400000).toLocaleDateString("sv-SE")
                     ? "btn-primary"
-                    : "btn-secondary"
+                    : "btn-outline"
                 }`}
               >
                 Kemarin
@@ -1048,11 +1085,11 @@ export default function MenuPage() {
                   d.setDate(d.getDate() + 1);
                   setLookupDate(d.toLocaleDateString("sv-SE"));
                 }}
-                className={`btn h-8 px-3 text-xs font-semibold ${
+                className={`btn px-3 text-[13px] font-semibold ${
                   lookupDate ===
                   new Date(Date.now() + 86400000).toLocaleDateString("sv-SE")
                     ? "btn-primary"
-                    : "btn-secondary"
+                    : "btn-outline"
                 }`}
               >
                 Besok
@@ -1063,8 +1100,8 @@ export default function MenuPage() {
           {/* Toast Notifikasi */}
           {dateToast && (
             <div
-              role="alert"
-              className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-[14px] font-semibold text-white shadow-sm"
+              role="status"
+              className="flex items-center gap-2 rounded-lg border border-brand/25 bg-brand-soft px-4 py-3 text-[14px] font-semibold text-brand"
             >
               <Check className="h-5 w-5 shrink-0" aria-hidden />
               <span>{dateToast}</span>
@@ -1092,16 +1129,16 @@ export default function MenuPage() {
                 {/* Status Sumber Menu */}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   {dateSource === "specific_date_override" ? (
-                    <span className="badge border border-blue-300 bg-blue-50 text-blue-700 font-bold text-xs px-2.5 py-0.5">
-                      🔵 Menu Khusus (Override Khusus Tanggal Ini)
+                    <span className="badge border border-info/30 bg-info-soft text-info">
+                      Menu Khusus (Override Khusus Tanggal Ini)
                     </span>
                   ) : dateSource === "weekly_cycle_template" ? (
-                    <span className="badge border border-emerald-300 bg-emerald-50 text-emerald-700 font-bold text-xs px-2.5 py-0.5">
-                      🟢 Mengikuti Siklus Mingguan SPPG
+                    <span className="badge border border-brand/25 bg-brand-soft text-brand">
+                      Mengikuti Siklus Mingguan SPPG
                     </span>
                   ) : (
-                    <span className="badge border border-amber-300 bg-amber-50 text-amber-700 font-bold text-xs px-2.5 py-0.5">
-                      🟠 Rotasi Standar BGN
+                    <span className="badge border border-mid/30 bg-mid-soft text-mid">
+                      Rotasi Standar BGN
                     </span>
                   )}
 
@@ -1158,8 +1195,8 @@ export default function MenuPage() {
 
             {/* Banner Peringatan Menu Lampau Terkunci */}
             {lookupDate < new Date().toLocaleDateString("sv-SE") && (
-              <div className="flex items-center gap-2.5 rounded-lg border border-amber-300 bg-amber-50/90 px-4 py-3 text-[13px] text-amber-900 shadow-xs">
-                <Lock className="h-4 w-4 shrink-0 text-amber-700" />
+              <div className="flex items-center gap-2.5 rounded-lg border border-mid/30 bg-mid-soft px-4 py-3 text-[13px] text-ink shadow-sm">
+                <Lock className="h-4 w-4 shrink-0 text-mid" />
                 <p>
                   <strong className="font-semibold">
                     Riwayat Lampau Terkunci:
@@ -1194,7 +1231,10 @@ export default function MenuPage() {
                     >
                       {/* Label Sekat */}
                       <div className="flex items-center gap-3 sm:w-48 shrink-0">
-                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-bg border border-line text-lg shadow-xs">
+                        <span
+                          aria-hidden
+                          className="grid h-9 w-9 place-items-center rounded-lg bg-bg border border-line text-lg shadow-sm"
+                        >
                           {slot === "pokok"
                             ? "🍚"
                             : slot === "hewani"
@@ -1206,10 +1246,10 @@ export default function MenuPage() {
                                   : "🍌"}
                         </span>
                         <div>
-                          <span className="block text-[13.5px] font-bold text-ink">
+                          <span className="block text-[14px] font-bold text-ink">
                             {SLOT_LABEL[slot]}
                           </span>
-                          <span className="block text-[11px] font-medium text-ink-3 uppercase tracking-wider">
+                          <span className="block text-[12px] font-medium text-ink-3 uppercase tracking-wider">
                             Sekat {slot}
                           </span>
                         </div>
@@ -1226,7 +1266,8 @@ export default function MenuPage() {
                                 [slot]: e.target.value,
                               }))
                             }
-                            className="field w-full text-[14px] font-semibold h-10"
+                            aria-label={`Menu sekat ${SLOT_LABEL[slot]}`}
+                            className="field w-full text-[14px] font-semibold"
                           >
                             {slotDishes.map((d) => (
                               <option key={d.id} value={d.id}>
@@ -1251,7 +1292,7 @@ export default function MenuPage() {
                       </div>
 
                       {/* Nutrisi & Aksi */}
-                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:w-60 shrink-0 text-[12.5px]">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:w-60 shrink-0 text-[13px]">
                         <span className="font-semibold text-ink-2">
                           {currentDish?.kkal} kkal • {currentDish?.protein}g
                           protein
@@ -1263,7 +1304,7 @@ export default function MenuPage() {
                             <button
                               type="button"
                               onClick={() => openEditModal(currentDish)}
-                              className="btn btn-secondary h-8 px-2.5 text-xs font-semibold gap-1 hover:border-brand hover:text-brand shrink-0"
+                              className="btn btn-outline px-2.5 text-[13px] font-semibold gap-1 hover:border-brand hover:text-brand shrink-0"
                               title="Edit informasi hidangan ini"
                             >
                               <Pencil className="h-3 w-3" />
@@ -1291,7 +1332,7 @@ export default function MenuPage() {
                         onClick={() =>
                           setLookupDate(new Date().toLocaleDateString("sv-SE"))
                         }
-                        className="btn btn-secondary h-9 px-3 text-xs font-semibold"
+                        className="btn btn-outline px-3 text-[13px] font-semibold"
                       >
                         Beralih ke Menu Hari Ini
                       </button>
@@ -1305,7 +1346,7 @@ export default function MenuPage() {
                               type="button"
                               onClick={handleResetDateOverride}
                               disabled={savingDateMenu}
-                              className="btn btn-outline text-high hover:bg-high-soft h-10 px-3.5 text-xs font-semibold gap-1.5"
+                              className="btn btn-outline text-high hover:bg-high-soft px-3.5 text-[13px] font-semibold gap-1.5"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               Reset ke Siklus Mingguan
@@ -1323,7 +1364,7 @@ export default function MenuPage() {
                                 setIsCustomizingDate(false);
                               }}
                               disabled={savingDateMenu}
-                              className="btn btn-outline h-10 px-4 text-xs font-semibold"
+                              className="btn btn-outline px-4 text-[13px] font-semibold"
                             >
                               Batal
                             </button>
@@ -1331,7 +1372,7 @@ export default function MenuPage() {
                               type="button"
                               onClick={handleSaveDateCustomMenu}
                               disabled={savingDateMenu}
-                              className="btn btn-primary h-10 px-5 text-xs font-bold gap-2"
+                              className="btn btn-primary px-5 text-[13px] font-bold gap-2"
                             >
                               {savingDateMenu ? (
                                 <>
@@ -1350,7 +1391,7 @@ export default function MenuPage() {
                           <button
                             type="button"
                             onClick={() => setIsCustomizingDate(true)}
-                            className="btn btn-secondary h-10 px-4 text-xs font-bold gap-1.5 hover:border-brand hover:text-brand"
+                            className="btn btn-outline px-4 text-[13px] font-bold gap-1.5 hover:border-brand hover:text-brand"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Sesuaikan Menu untuk Tanggal Ini
@@ -1368,7 +1409,14 @@ export default function MenuPage() {
 
       {/* TAB 3: STANDAR GRAMASI & GIZI TKPI */}
       {activeTab === "gramasi" && (
-        <form onSubmit={handleSaveGram} className="space-y-6">
+        <form
+          onSubmit={handleSaveGram}
+          role="tabpanel"
+          id="panel-gramasi"
+          aria-labelledby="tab-gramasi"
+          tabIndex={0}
+          className="space-y-6"
+        >
           <div className="flex items-start gap-3 rounded-lg border border-line bg-info-soft/60 px-4 py-3.5 text-[14px] text-ink-2">
             <Info
               className="mt-0.5 h-[18px] w-[18px] shrink-0 text-info"
@@ -1384,8 +1432,8 @@ export default function MenuPage() {
 
           {gramToast && (
             <div
-              role="alert"
-              className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-[14px] font-semibold text-white shadow-sm"
+              role="status"
+              className="flex items-center gap-2 rounded-lg border border-brand/25 bg-brand-soft px-4 py-3 text-[14px] font-semibold text-brand"
             >
               <Check className="h-5 w-5 shrink-0" aria-hidden />
               <span>{gramToast}</span>
@@ -1412,7 +1460,7 @@ export default function MenuPage() {
                     setAddError(null);
                     setShowAddModal(true);
                   }}
-                  className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1"
+                  className="text-[13px] font-semibold text-brand hover:underline inline-flex min-h-[44px] items-center gap-1"
                 >
                   <Plus className="h-3.5 w-3.5" /> Tambah {SLOT_LABEL[slot]}
                 </button>
@@ -1423,9 +1471,9 @@ export default function MenuPage() {
                 role="region"
                 aria-label={`Tabel ${SLOT_LABEL[slot]}`}
               >
-                <table className="w-full min-w-[560px] text-left text-[14.5px]">
+                <table className="w-full min-w-[560px] text-left text-[15px]">
                   <thead>
-                    <tr className="text-[12.5px] font-semibold text-ink-3">
+                    <tr className="text-[13px] font-semibold text-ink-3">
                       <th scope="col" className="px-5 pb-1 pt-3">
                         Menu
                       </th>
@@ -1455,7 +1503,7 @@ export default function MenuPage() {
                             <div className="flex items-center gap-2">
                               <span>{d.name}</span>
                               {d.portion && (
-                                <span className="text-[11.5px] font-medium text-ink-3 bg-sunken px-2 py-0.5 rounded border border-line/50">
+                                <span className="text-[12px] font-medium text-ink-3 bg-sunken px-2 py-0.5 rounded border border-line/50">
                                   {d.portion}
                                 </span>
                               )}
@@ -1464,6 +1512,7 @@ export default function MenuPage() {
                           <td className="px-3 py-2">
                             <div className="flex items-center gap-2">
                               <input
+                                aria-label={`Gramasi ${d.name} (gram)`}
                                 id={`g-${d.id}`}
                                 type="number"
                                 inputMode="numeric"
@@ -1492,7 +1541,7 @@ export default function MenuPage() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(d)}
-                                className="btn btn-secondary h-8 px-2.5 text-xs font-semibold gap-1 hover:border-brand hover:text-brand"
+                                className="btn btn-outline px-2.5 text-[13px] font-semibold gap-1 hover:border-brand hover:text-brand"
                                 title={`Edit informasi detail ${d.name}`}
                               >
                                 <Pencil className="h-3 w-3" />
@@ -1502,7 +1551,7 @@ export default function MenuPage() {
                                 type="button"
                                 onClick={() => handleDeleteDish(d.id, d.name)}
                                 disabled={savingEdit}
-                                className="btn btn-secondary h-8 px-2 text-xs font-semibold gap-1 text-high hover:bg-high-soft hover:border-high"
+                                className="btn btn-outline px-2 text-[13px] font-semibold gap-1 text-high hover:bg-high-soft hover:border-high"
                                 title={`Hapus ${d.name} dari daftar aktif (riwayat scan tetap aman)`}
                               >
                                 <Trash2 className="h-3 w-3" />
@@ -1534,36 +1583,17 @@ export default function MenuPage() {
       )}
 
       {/* MODAL: TAMBAH MENU & GRAMASI BARU */}
-      {showAddModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in"
-        >
-          <div className="panel max-w-lg w-full p-6 shadow-float border border-line">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 place-items-center rounded-full bg-brand text-brand-ink">
-                  <Utensils className="h-4 w-4" />
-                </div>
-                <h3 className="text-[18px] font-extrabold text-ink">
-                  Tambah Menu & Gramasi Baru
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="grid h-8 w-8 place-items-center rounded-md hover:bg-sunken text-ink-3 hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddNewDish} className="mt-4 space-y-4">
+      <Modal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        title="Tambah Menu & Gramasi Baru"
+        icon={Utensils}
+      >
+            <form onSubmit={handleAddNewDish} className="space-y-4">
               {addError && (
                 <div
                   role="alert"
-                  className="rounded-md bg-high-soft p-3 text-[13.5px] font-semibold text-high"
+                  className="rounded-md bg-high-soft p-3 text-[14px] font-semibold text-high"
                 >
                   {addError}
                 </div>
@@ -1648,7 +1678,7 @@ export default function MenuPage() {
                         porsi_label: e.target.value,
                       }))
                     }
-                    className="field mt-1.5 text-xs"
+                    className="field mt-1.5 text-[13px]"
                   />
                 </div>
 
@@ -1667,7 +1697,7 @@ export default function MenuPage() {
                         energi_kkal_100g: Number(e.target.value),
                       }))
                     }
-                    className="field mt-1.5 num text-xs"
+                    className="field mt-1.5 num text-[13px]"
                   />
                 </div>
 
@@ -1687,7 +1717,7 @@ export default function MenuPage() {
                         protein_g_100g: Number(e.target.value),
                       }))
                     }
-                    className="field mt-1.5 num text-xs"
+                    className="field mt-1.5 num text-[13px]"
                   />
                 </div>
               </div>
@@ -1707,7 +1737,7 @@ export default function MenuPage() {
                       saran_default: e.target.value,
                     }))
                   }
-                  className="field mt-1.5 text-xs"
+                  className="field mt-1.5 text-[13px]"
                 />
               </div>
 
@@ -1715,14 +1745,14 @@ export default function MenuPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="btn btn-outline h-10 px-4 text-xs"
+                  className="btn btn-outline px-4 text-[13px]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={addingDish}
-                  className="btn btn-primary h-10 px-5 text-xs font-bold gap-2"
+                  className="btn btn-primary px-5 text-[13px] font-bold gap-2"
                 >
                   {addingDish ? (
                     <>
@@ -1738,49 +1768,28 @@ export default function MenuPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* MODAL: EDIT INFORMASI MENU */}
-      {showEditModal && editingDish && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in"
-        >
-          <div className="panel max-w-lg w-full p-6 shadow-float border border-line">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 place-items-center rounded-full bg-brand text-brand-ink">
-                  <Pencil className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-[18px] font-extrabold text-ink">
-                    Edit Informasi Menu
-                  </h3>
-                  <p className="text-[12px] text-ink-3">
-                    ID:{" "}
-                    <code className="font-mono text-brand font-bold">
-                      {editingDish.id}
-                    </code>
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowEditModal(false)}
-                className="grid h-8 w-8 place-items-center rounded-md hover:bg-sunken text-ink-3 hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveEditDish} className="mt-4 space-y-4">
+      <Modal
+        open={showEditModal && !!editingDish}
+        onClose={() => setShowEditModal(false)}
+        title="Edit Informasi Menu"
+        icon={Pencil}
+      >
+        {editingDish && (
+          <>
+            <p className="mb-4 text-[12px] text-ink-3">
+              ID:{" "}
+              <code className="font-mono text-brand font-bold">
+                {editingDish.id}
+              </code>
+            </p>
+            <form onSubmit={handleSaveEditDish} className="space-y-4">
               {editError && (
                 <div
                   role="alert"
-                  className="rounded-md bg-high-soft p-3 text-[13.5px] font-semibold text-high flex items-center gap-2"
+                  className="rounded-md bg-high-soft p-3 text-[14px] font-semibold text-high flex items-center gap-2"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{editError}</span>
@@ -1889,7 +1898,7 @@ export default function MenuPage() {
                           : null,
                       )
                     }
-                    className="field mt-1.5 num text-xs"
+                    className="field mt-1.5 num text-[13px]"
                   />
                 </div>
 
@@ -1910,7 +1919,7 @@ export default function MenuPage() {
                           : null,
                       )
                     }
-                    className="field mt-1.5 num text-xs"
+                    className="field mt-1.5 num text-[13px]"
                   />
                 </div>
               </div>
@@ -1929,7 +1938,7 @@ export default function MenuPage() {
                       prev ? { ...prev, saran_default: e.target.value } : null,
                     )
                   }
-                  className="field mt-1.5 text-xs"
+                  className="field mt-1.5 text-[13px]"
                 />
               </div>
 
@@ -1940,7 +1949,7 @@ export default function MenuPage() {
                     handleDeleteDish(editingDish.id, editingDish.nama)
                   }
                   disabled={savingEdit}
-                  className="btn btn-outline text-high hover:bg-high-soft h-10 px-3 text-xs gap-1.5"
+                  className="btn btn-outline text-high hover:bg-high-soft px-3 text-[13px] gap-1.5"
                   title="Hapus menu ini dari database"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -1951,14 +1960,14 @@ export default function MenuPage() {
                   <button
                     type="button"
                     onClick={() => setShowEditModal(false)}
-                    className="btn btn-outline h-10 px-4 text-xs"
+                    className="btn btn-outline px-4 text-[13px]"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={savingEdit}
-                    className="btn btn-primary h-10 px-5 text-xs font-bold gap-2"
+                    className="btn btn-primary px-5 text-[13px] font-bold gap-2"
                   >
                     {savingEdit ? (
                       <>
@@ -1975,9 +1984,9 @@ export default function MenuPage() {
                 </div>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </>
   );
 }
