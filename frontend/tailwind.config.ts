@@ -12,6 +12,8 @@ const config: Config = {
         panel: v("panel"),
         sunken: v("sunken"),
         line: v("line"),
+        "line-strong": v("line-strong"),
+        forest: v("forest"),
         ink: { DEFAULT: v("ink"), 2: v("ink-2"), 3: v("ink-3") },
         brand: { DEFAULT: v("brand"), ink: v("brand-ink"), soft: v("brand-soft") },
         accent: { DEFAULT: v("accent"), ink: v("accent-ink") },
@@ -23,10 +25,11 @@ const config: Config = {
       fontFamily: {
         sans: ["'Plus Jakarta Sans Variable'", "system-ui", "sans-serif"],
       },
-      borderRadius: { sm: "6px", md: "10px", lg: "16px", xl: "22px" },
+      borderRadius: { sm: "6px", md: "12px", lg: "16px", xl: "22px" },
       boxShadow: {
         lift: "0 1px 2px rgb(24 34 28 / 0.06), 0 8px 24px -12px rgb(24 34 28 / 0.18)",
         float: "0 2px 4px rgb(24 34 28 / 0.08), 0 18px 40px -16px rgb(24 34 28 / 0.35)",
+        card: "var(--shadow-card)",
       },
       transitionTimingFunction: { out: "cubic-bezier(0.16, 1, 0.3, 1)" },
     },

@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   Camera,
   Check,
-  ChevronLeft,
   ImageUp,
   Pencil,
   RotateCcw,
@@ -34,6 +33,7 @@ import {
 } from "@/lib/data";
 import { Tray } from "@/components/Tray";
 import { ResultView } from "@/components/ResultView";
+import { Modal, PageHead } from "@/components/ui";
 
 gsap.registerPlugin(useGSAP);
 
@@ -85,6 +85,12 @@ function ScanFlow() {
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const prevStep = useRef<Step>("camera");
+  useEffect(() => {
+    if (prevStep.current !== step) headingRef.current?.focus();
+    prevStep.current = step;
+  }, [step]);
 
   const [activeMenu, setActiveMenu] = useState<string[]>(() => menuFor(scanDate));
 
@@ -307,7 +313,7 @@ function ScanFlow() {
     // Cegah penyimpanan jika foto bukan ompreng MBG
     if (!isOmpreng) {
       setToast("Foto terdeteksi bukan ompreng MBG. Silakan ulangi pengambilan foto.");
-      setTimeout(() => setToast(null), 3500);
+      setTimeout(() => setToast(null), 6000);
       return;
     }
 
@@ -333,7 +339,7 @@ function ScanFlow() {
       saved = await addScan(s);
     } catch (e) {
       setToast(e instanceof Error ? e.message : "Scan belum tersimpan.");
-      setTimeout(() => setToast(null), 3200);
+      setTimeout(() => setToast(null), 6000);
       return;
     }
     if (again) {
@@ -342,7 +348,7 @@ function ScanFlow() {
       );
       setStep("camera");
       setPhoto(undefined);
-      setTimeout(() => setToast(null), 3200);
+      setTimeout(() => setToast(null), 6000);
     } else {
       router.push(`/riwayat/detail/?id=${saved.id}`);
     }
@@ -357,12 +363,13 @@ function ScanFlow() {
         <button
           onClick={() => save(true)}
           disabled={isNotOmpreng}
+          aria-describedby={isNotOmpreng ? "save-hint" : undefined}
           title={
             isNotOmpreng
               ? "Foto bukan ompreng MBG. Silakan ulangi foto dengan nampan ompreng 5 sekat."
               : undefined
           }
-          className={`btn btn-primary h-12 flex-[2_1_220px] lg:flex-[1_1_100%] text-[15.5px] ${
+          className={`btn btn-primary h-12 flex-[2_1_220px] lg:flex-[1_1_100%] text-[16px] ${
             isNotOmpreng ? "opacity-40 cursor-not-allowed hover:bg-brand" : ""
           }`}
         >
@@ -371,6 +378,7 @@ function ScanFlow() {
         <button
           onClick={() => save(false)}
           disabled={isNotOmpreng}
+          aria-describedby={isNotOmpreng ? "save-hint" : undefined}
           title={
             isNotOmpreng
               ? "Foto bukan ompreng MBG. Silakan ulangi foto dengan nampan ompreng 5 sekat."
@@ -401,7 +409,7 @@ function ScanFlow() {
         </button>
       </div>
       {isNotOmpreng ? (
-        <p className="mt-2 text-center text-[13px] font-semibold text-rose-600 dark:text-rose-400">
+        <p id="save-hint" className="mt-2 text-center text-[13px] font-semibold text-high">
           Tombol simpan dinonaktifkan karena foto bukan nampan ompreng MBG. Silakan ulangi foto.
         </p>
       ) : corrected ? (
@@ -414,50 +422,48 @@ function ScanFlow() {
 
   return (
     <div ref={stage}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Link
-            href="/dasbor/"
-            className="mb-2 inline-flex min-h-[32px] items-center gap-1 text-[14px] font-semibold text-ink-2 hover:text-ink"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden /> Dasbor
-          </Link>
-          <h1 className="text-[26px] font-extrabold leading-tight md:text-[30px]">
-            {step === "result" ? "Hasil analisis" : "Scan ompreng"}
-          </h1>
-          <p className="num mt-1 text-[15px] text-ink-2" aria-live="polite">
+      <PageHead
+        title={step === "result" ? "Hasil analisis" : "Scan ompreng"}
+        desc={
+          <span className="num">
             Ompreng ke-{nth} dari <strong className="text-ink">{sName}</strong>
             <span className="ml-2 font-medium text-ink-3">
               • {scanDate === realToday ? "Hari ini" : scanDate}
             </span>
-          </p>
-        </div>
-      </div>
+          </span>
+        }
+        back={{ href: "/dasbor/", label: "Dasbor" }}
+        headingRef={headingRef}
+      />
 
       <p className="mb-5 rounded-md bg-brand-soft px-4 py-3 text-[13px] text-brand">
         {remote
           ? "Foto maksimal 10 MB."
           : "Mode demo: hasil adalah simulasi, bukan analisis AI atas foto yang Anda unggah. Foto maksimal 10 MB."}
       </p>
-      {toast && (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-28 z-50 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-ink px-4 py-3 text-[14.5px] font-semibold text-bg shadow-float lg:bottom-8"
-        >
-          <Check
-            className="h-5 w-5 shrink-0 text-[rgb(var(--brand-soft))]"
-            aria-hidden
-          />
-          <span className="flex-1">{toast}</span>
-          <button
-            className="grid h-9 w-9 place-items-center rounded-md hover:bg-bg/10"
-            onClick={() => setToast(null)}
-            aria-label="Tutup pesan"
-          >
-            <X className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
-      )}
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md lg:bottom-8"
+      >
+        {toast && (
+          <div className="pointer-events-auto flex items-center gap-3 rounded-lg bg-ink px-4 py-3 text-[15px] font-semibold text-bg shadow-float">
+            <Check
+              className="h-5 w-5 shrink-0 text-[rgb(var(--brand-soft))]"
+              aria-hidden
+            />
+            <span className="flex-1">{toast}</span>
+            <button
+              type="button"
+              className="grid h-11 w-11 place-items-center rounded-md hover:bg-bg/10"
+              onClick={() => setToast(null)}
+              aria-label="Tutup pesan"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
 
       {(step === "camera" || step === "analyzing" || step === "error") && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
@@ -481,7 +487,7 @@ function ScanFlow() {
                       <p className="mt-3 text-[17px] font-bold">
                         {analysisError ? "Analisis gagal." : "Foto kurang jelas."}
                       </p>
-                      <p className="mt-1 max-w-[36ch] text-[14.5px] text-[#b6c1b9]">
+                      <p className="mt-1 max-w-[36ch] text-[15px] text-[#b6c1b9]">
                         {analysisError ??
                           "Coba foto dari atas dengan cahaya lebih terang, dan pastikan seluruh ompreng masuk bingkai."}
                       </p>
@@ -566,7 +572,7 @@ function ScanFlow() {
                   </svg>
                 )}
               </div>
-              <div className="mt-3 flex items-center justify-between gap-3 text-[13.5px] text-[#b6c1b9]">
+              <div className="mt-3 flex items-center justify-between gap-3 text-[14px] text-[#b6c1b9]">
                 <span
                   className="scan-msg inline-flex items-center gap-2"
                   aria-live="polite"
@@ -662,7 +668,7 @@ function ScanFlow() {
                 value={schoolId}
                 onChange={(e) => setSchoolId(e.target.value)}
                 disabled={step === "analyzing"}
-                className="field mt-1.5 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%235f6b63%22 stroke-width=%222.2%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat pr-10 font-semibold"
+                className="field mt-1.5 font-semibold"
               >
                 {availableSchools.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -680,7 +686,7 @@ function ScanFlow() {
                     <button
                       type="button"
                       onClick={() => setScanDate(realToday)}
-                      className="text-[12px] font-semibold text-brand hover:underline"
+                      className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-brand hover:underline"
                     >
                       Kembali ke Hari Ini
                     </button>
@@ -702,12 +708,12 @@ function ScanFlow() {
                   </div>
                   <Link
                     href="/menu/"
-                    className="text-[12px] font-semibold text-brand hover:underline"
+                    className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-brand hover:underline"
                   >
                     Atur di Jadwal
                   </Link>
                 </div>
-                <p className="text-[12.5px] text-ink-3">
+                <p className="text-[13px] text-ink-3">
                   {scanDate === realToday
                     ? "Sesuai jadwal resmi SPPG yang aktif hari ini."
                     : "Sesuai jadwal yang tercatat untuk tanggal tersebut."}
@@ -716,7 +722,7 @@ function ScanFlow() {
                   {menu.map((id) => (
                     <li
                       key={id}
-                      className="rounded-full border border-line bg-sunken/60 px-3 py-1.5 text-[13.5px] font-semibold"
+                      className="rounded-full border border-line bg-sunken/60 px-3 py-1.5 text-[14px] font-semibold"
                     >
                       {dish(id).name}
                       <span className="sr-only">
@@ -764,47 +770,39 @@ function ScanFlow() {
       )}
 
       {/* B13: Dialog Konfirmasi Keselamatan Ompreng Utuh */}
-      {confirmUntouched && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
-        >
-          <div className="panel max-w-md border border-amber-500/40 p-6 shadow-float">
-            <div className="flex items-center gap-3 text-amber-500">
-              <AlertTriangle className="h-6 w-6 shrink-0" aria-hidden />
-              <h3 className="text-[18px] font-extrabold text-ink">
-                Ompreng Tampak Belum Dimakan
-              </h3>
-            </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
-              Semua sekat terdeteksi memiliki sisa makanan <strong>≥ 90%</strong>. Foto ini kemungkinan adalah ompreng porsi utuh yang baru disajikan sebelum siswa makan.
-            </p>
-            <p className="mt-2 text-[13px] text-ink-3">
-              Menyimpan ompreng utuh sebagai sisa makanan dapat mendistorsi data statistik evaluasi SPPG.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmUntouched(null);
-                  setEditing(true);
-                }}
-                className="btn btn-outline"
-              >
-                Koreksi Manual
-              </button>
-              <button
-                type="button"
-                onClick={() => save(confirmUntouched.again, true)}
-                className="btn btn-primary bg-amber-600 hover:bg-amber-700 text-white"
-              >
-                Tetap Simpan
-              </button>
-            </div>
-          </div>
+      <Modal
+        open={!!confirmUntouched}
+        onClose={() => setConfirmUntouched(null)}
+        title="Ompreng Tampak Belum Dimakan"
+        icon={AlertTriangle}
+        tone="warn"
+      >
+        <p className="text-[14px] leading-relaxed text-ink-2">
+          Semua sekat terdeteksi memiliki sisa makanan <strong>≥ 90%</strong>. Foto ini kemungkinan adalah ompreng porsi utuh yang baru disajikan sebelum siswa makan.
+        </p>
+        <p className="mt-2 text-[13px] text-ink-3">
+          Menyimpan ompreng utuh sebagai sisa makanan dapat mendistorsi data statistik evaluasi SPPG.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmUntouched(null);
+              setEditing(true);
+            }}
+            className="btn btn-outline"
+          >
+            Koreksi Manual
+          </button>
+          <button
+            type="button"
+            onClick={() => save(confirmUntouched!.again, true)}
+            className="btn btn-accent"
+          >
+            Tetap Simpan
+          </button>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

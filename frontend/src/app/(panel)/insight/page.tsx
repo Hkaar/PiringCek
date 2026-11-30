@@ -13,7 +13,7 @@ import {
   fmtDate,
   levelOf,
 } from "@/lib/data";
-import { LevelBar, LevelGlyph, PageHead } from "@/components/ui";
+import { LevelBar, LevelGlyph, PageHead, SegmentedControl } from "@/components/ui";
 
 const PERIODS = [
   { id: 6, label: "6 hari layanan" },
@@ -26,6 +26,7 @@ export default function Insight() {
   const [period, setPeriod] = useState(6);
   const [sch, setSch] = useState("");
   const [tried, setTried] = useState<Record<string, boolean>>({});
+  const [lastTriedMsg, setLastTriedMsg] = useState("");
   const [dbSaran, setDbSaran] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -52,7 +53,9 @@ export default function Insight() {
   }, [remote]);
 
   const handleMarkTried = async (dishId: string) => {
+    if (tried[dishId]) return;
     setTried((prev) => ({ ...prev, [dishId]: true }));
+    setLastTriedMsg(`${dish(dishId).name} ditandai sudah dicoba.`);
     if (!remote) return;
     try {
       await fetch("/api/insight/saran", {
@@ -85,24 +88,12 @@ export default function Insight() {
       />
 
       <div className="mb-6 flex flex-wrap items-end gap-3">
-        <div
-          role="group"
-          aria-label="Periode"
-          className="inline-flex rounded-md border border-line bg-panel p-1"
-        >
-          {PERIODS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setPeriod(p.id)}
-              aria-pressed={period === p.id}
-              className={`min-h-[38px] rounded-[7px] px-3.5 text-[14px] font-semibold transition-colors ${
-                period === p.id ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Periode"
+          options={PERIODS}
+          value={period}
+          onChange={setPeriod}
+        />
         <div>
           <label htmlFor="sch" className="sr-only">
             Sekolah
@@ -132,18 +123,21 @@ export default function Insight() {
             <Sparkles className="h-[18px] w-[18px] text-info" aria-hidden />{" "}
             Saran perbaikan menu
           </h2>
+          <p role="status" className="sr-only">
+            {lastTriedMsg}
+          </p>
           <div className="grid gap-3 md:grid-cols-2">
             {recs.map((r, i) => (
               <article
                 key={r.dishId}
-                className={`rounded-lg border border-line p-5 ${i === 0 ? "bg-panel md:col-span-2 lg:grid lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8" : "bg-panel/60"}`}
+                className={`rounded-lg border border-line bg-panel p-5 shadow-card ${i === 0 ? "md:col-span-2 lg:grid lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8" : ""}`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-[16px] font-bold">
                       {dish(r.dishId).name}
                     </h3>
-                    <span className="inline-flex items-center gap-1 rounded bg-info-soft px-2 py-0.5 text-[11px] font-bold text-info">
+                    <span className="badge bg-info-soft text-info">
                       <Sparkles className="h-3 w-3" /> Saran AI
                     </span>
                   </div>
@@ -158,7 +152,7 @@ export default function Insight() {
                 </div>
                 <div className={i === 0 ? "mt-3 lg:mt-0" : "mt-2"}>
                   <p
-                    className={`${i === 0 ? "text-[16.5px] leading-relaxed" : "text-[14.5px]"} max-w-[64ch] text-ink-2`}
+                    className={`${i === 0 ? "text-[17px] leading-relaxed" : "text-[15px]"} max-w-[64ch] text-ink-2`}
                   >
                     {dbSaran[r.dishId] || RECOMMENDATION[r.dishId]}
                   </p>
@@ -168,17 +162,18 @@ export default function Insight() {
                   </p>
                   <div className="mt-3">
                     <button
+                      type="button"
                       onClick={() => handleMarkTried(r.dishId)}
-                      disabled={tried[r.dishId]}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold transition-all ${
+                      aria-disabled={tried[r.dishId] ? true : undefined}
+                      className={`btn ${
                         tried[r.dishId]
-                          ? "bg-accent-soft text-accent cursor-default border border-accent/20"
-                          : "btn btn-outline hover:bg-ink hover:text-bg text-ink"
+                          ? "cursor-default border border-brand/25 bg-brand-soft text-brand"
+                          : "btn-outline"
                       }`}
                     >
                       {tried[r.dishId] ? (
                         <>
-                          <Check className="h-4 w-4" aria-hidden /> Ditandai Dicoba
+                          <Check className="h-4 w-4" aria-hidden /> Ditandai dicoba
                         </>
                       ) : (
                         "Tandai dicoba"
@@ -189,7 +184,7 @@ export default function Insight() {
               </article>
             ))}
           </div>
-          <p className="mt-2.5 text-[12.5px] text-ink-3">
+          <p className="mt-2.5 text-[13px] text-ink-3">
             Saran ini disusun dari data sisa dan daya terima. Keputusan menu
             tetap di tangan ahli gizi.
           </p>
@@ -200,7 +195,7 @@ export default function Insight() {
         <h2 id="tbl" className="px-5 pb-1 pt-5 text-[17px] font-bold">
           Semua menu
         </h2>
-        <p className="px-5 text-[13.5px] text-ink-3">
+        <p className="px-5 text-[14px] text-ink-3">
           Diurutkan dari persen sisa tertinggi.
         </p>
         <div
@@ -209,9 +204,9 @@ export default function Insight() {
           role="region"
           aria-label="Tabel semua menu, geser untuk melihat kolom lain"
         >
-          <table className="w-full min-w-[720px] text-left text-[14.5px]">
+          <table className="w-full min-w-[720px] text-left text-[15px]">
             <thead>
-              <tr className="border-y border-line bg-sunken/60 text-[12.5px] font-semibold text-ink-2">
+              <tr className="border-y border-line bg-sunken/60 text-[13px] font-semibold text-ink-2">
                 <th scope="col" className="px-5 py-2.5">
                   Menu
                 </th>
@@ -238,7 +233,7 @@ export default function Insight() {
                   <tr key={r.dishId} className="hover:bg-sunken/40">
                     <th scope="row" className="px-5 py-3 font-semibold">
                       {dish(r.dishId).name}
-                      <div className="text-[12.5px] font-normal text-ink-3">
+                      <div className="text-[13px] font-normal text-ink-3">
                         {SLOT_LABEL[dish(r.dishId).slot]}
                       </div>
                     </th>
@@ -260,7 +255,7 @@ export default function Insight() {
                     </td>
                     <td className="px-5 py-3">
                       <span
-                        className={`num inline-flex items-center gap-1 text-[13.5px] font-semibold ${up ? "text-high" : down ? "text-low" : "text-ink-3"}`}
+                        className={`num inline-flex items-center gap-1 text-[14px] font-semibold ${up ? "text-high" : down ? "text-low" : "text-ink-3"}`}
                       >
                         {up ? (
                           <ArrowUpRight className="h-4 w-4" aria-hidden />

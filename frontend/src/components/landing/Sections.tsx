@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -16,7 +16,7 @@ import {
   QrCode,
 } from "lucide-react";
 import { Logo, ThemeToggle } from "@/components/ui";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   EASE,
   groupOnView,
@@ -26,13 +26,37 @@ import {
 } from "@/components/motion";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        btnRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header className="site-header">
       <div className="page-width header-inner">
         <Link href="/" aria-label="PiringCek, beranda">
           <Logo />
         </Link>
+        <button
+          ref={btnRef}
+          type="button"
+          className="mobile-menu"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
+          aria-expanded={open}
+          aria-controls="landing-nav"
+        >
+          {open ? <X /> : <Menu />}
+        </button>
         <nav
+          id="landing-nav"
           aria-label="Navigasi halaman"
           className={open ? "landing-nav is-open" : "landing-nav"}
         >
@@ -49,16 +73,8 @@ export function SiteHeader() {
         <div className="header-actions">
           <ThemeToggle />
           <Link href="/masuk/" className="btn btn-primary">
-            Coba demo <ArrowUpRight size={16} />
+            Masuk <ArrowUpRight size={16} />
           </Link>
-          <button
-            className="mobile-menu"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
-            aria-expanded={open}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
         </div>
       </div>
     </header>
@@ -86,12 +102,9 @@ export function Problem() {
           <span>Apakah sudah disukai?</span>
         </h2>
         <p>
-          Ompreng yang kembali membawa jawaban. Sayur yang belum disentuh,
-          nasi yang tersisa, lauk yang selalu habis.
-        </p>
-        <p>
-          PiringCek membantu petugas mencatat pola itu, sehingga ahli gizi bisa
-          menilai menu berdasarkan data, bukan perkiraan.
+          Ompreng yang kembali membawa jawaban: sayur tak tersentuh, nasi
+          tersisa, lauk yang selalu habis. PiringCek mencatat pola itu agar
+          ahli gizi menilai menu dari data, bukan perkiraan.
         </p>
         <div className="story-point">
           <span>
@@ -100,8 +113,8 @@ export function Problem() {
           <div>
             <h3>Dari sisa menjadi masukan</h3>
             <p>
-              Lihat komponen yang paling banyak tersisa, lalu cocokkan dengan
-              daya terima siswa.
+              Bandingkan komponen yang paling banyak tersisa dengan daya terima
+              siswa.
             </p>
           </div>
         </div>
@@ -112,7 +125,7 @@ export function Problem() {
           <div>
             <h3>Catat sekali, baca bersama</h3>
             <p>
-              Hasil scan masuk ke riwayat dan rekap per kategori pangan.
+              Hasil scan langsung masuk ke riwayat dan rekap.
             </p>
           </div>
         </div>
@@ -124,6 +137,7 @@ export function Problem() {
   );
 }
 export function HowItWorks() {
+  const reduce = useReducedMotion();
   return (
     <section id="cara-kerja" className="workflow-section">
       <div className="page-width">
@@ -133,11 +147,7 @@ export function HowItWorks() {
             <br />
             dari ompreng ke rekap.
           </h2>
-          <p>
-            Alur sederhana untuk kesibukan di dapur.
-            <br />
-            Foto, periksa, lalu simpan.
-          </p>
+          <p>Dibuat untuk dapur yang sibuk.</p>
         </motion.div>
         <motion.ol className="workflow-grid" {...groupOnView(0.15)}>
           <motion.li variants={rise}>
@@ -156,8 +166,8 @@ export function HowItWorks() {
               <h3>Foto ompreng</h3>
             </div>
             <p>
-              Pakai kamera HP atau unggah foto. Pilih sekolah, lalu pastikan
-              seluruh ompreng masuk bingkai.
+              Pilih sekolah, lalu foto seluruh ompreng dari atas atau unggah
+              gambar.
             </p>
           </motion.li>
           <motion.li variants={rise}>
@@ -174,12 +184,16 @@ export function HowItWorks() {
                   <span>{name}</span>
                   <strong>{pct}%</strong>
                   <i>
-                    <motion.b
-                      initial={{ width: 0 }}
-                      whileInView={{ width: pct + "%" }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
-                    />
+                    {reduce ? (
+                      <b style={{ width: pct + "%" }} />
+                    ) : (
+                      <motion.b
+                        initial={{ width: 0 }}
+                        whileInView={{ width: pct + "%" }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
+                      />
+                    )}
                   </i>
                 </div>
               ))}
@@ -189,8 +203,7 @@ export function HowItWorks() {
               <h3>Periksa setiap sekat</h3>
             </div>
             <p>
-              Cek estimasi sisa, gram, dan gizi. Kalau ada yang meleset,
-              koreksi dulu sebelum disimpan.
+              Cek estimasi sisa dan gizi, koreksi bila meleset, lalu simpan.
             </p>
           </motion.li>
           <motion.li variants={rise}>
@@ -222,14 +235,13 @@ export function HowItWorks() {
               <h3>Baca pola, unduh rekap</h3>
             </div>
             <p>
-              Pantau tren sisa dan menu yang perlu dievaluasi, lalu unduh
-              rekapnya untuk pencatatan dapur.
+              Pantau tren, temukan menu yang perlu dievaluasi, lalu unduh
+              rekap.
             </p>
           </motion.li>
         </motion.ol>
         <motion.p className="workflow-note" {...revealOnView(0.1, 12)}>
-          Pratinjau ini memakai simulasi analisis dan data contoh. Hasilnya
-          bukan pengukuran AI atas foto.
+          Pratinjau dengan data contoh; analisis foto masih simulasi.
         </motion.p>
       </div>
     </section>
@@ -252,11 +264,10 @@ export function Regulation() {
           Evaluasi lebih terarah.
         </h2>
         <p>
-          Rekap mengelompokkan berat sisa dalam kilogram, keterangan menu, dan
-          daya terima siswa, mengikuti kebutuhan pendataan Pasal 6 Peraturan
-          BGN No. 1/2026.
+          Rekap berat sisa (kg), menu, dan daya terima siswa sesuai kebutuhan
+          pendataan Pasal 6 Peraturan BGN No. 1/2026.
         </p>
-        <small>Rekap data pendukung, bukan format laporan resmi BGN.</small>
+        <small>Data pendukung, bukan format laporan resmi BGN.</small>
       </div>
       <Link className="btn btn-outline" href="/rekap/">
         Lihat contoh rekap <ArrowUpRight size={18} />
@@ -284,21 +295,21 @@ export function Users() {
           {
             Icon: Smartphone,
             title: "Petugas pencatat",
-            desc: "Foto dan catat ompreng yang kembali, langsung dari HP.",
+            desc: "Foto ompreng yang kembali, langsung dari HP.",
             link: "/scan/",
             label: "Coba scan",
           },
           {
             Icon: Laptop,
             title: "Ahli gizi dan kepala SPPG",
-            desc: "Tinjau tren, evaluasi menu, dan siapkan rekap sisa pangan.",
+            desc: "Tinjau tren, evaluasi menu, dan siapkan rekap.",
             link: "/insight/",
             label: "Lihat analisis",
           },
           {
             Icon: QrCode,
             title: "Siswa & pendamping",
-            desc: "Beri tahu rasa makan siang hari ini lewat formulir singkat.",
+            desc: "Nilai makan siang hari ini lewat formulir singkat.",
             link: "/daya-terima/",
             label: "Buka formulir",
           },
@@ -319,7 +330,10 @@ export function Users() {
 }
 export function ClosingCta() {
   return (
-    <motion.section className="closing-section page-width" {...revealOnView()}>
+    <motion.section
+      className="closing-section on-forest page-width"
+      {...revealOnView()}
+    >
       <div>
         <Leaf size={30} />
         <h2>
@@ -327,18 +341,14 @@ export function ClosingCta() {
           <br />
           bisa lebih berarti.
         </h2>
-        <p>
-          Mulai kenali sisa pangan di dapur Anda.
-          <br />
-          Jelajahi alur PiringCek tanpa membuat akun.
-        </p>
-        <Link href="/masuk/" className="btn">
-          Mulai demo sekarang <ArrowUpRight size={20} />
+        <p>Jelajahi PiringCek tanpa membuat akun.</p>
+        <Link href="/masuk/" className="btn btn-lg">
+          Mulai demo <ArrowUpRight size={20} />
         </Link>
       </div>
       <img
         src="/images/vegetables.jpg"
-        alt="Sajian sayuran segar berwarna-warni"
+        alt=""
         width="1000"
         height="1000"
         loading="lazy"
@@ -359,7 +369,7 @@ const FOOTER_NAV: { title: string; links: [string, string, boolean?][] }[] = [
   {
     title: "Mulai",
     links: [
-      ["/masuk/", "Coba demo"],
+      ["/masuk/", "Masuk"],
       ["/daya-terima/", "Formulir daya terima"],
     ],
   },
@@ -377,7 +387,7 @@ const FOOTER_NAV: { title: string; links: [string, string, boolean?][] }[] = [
 ];
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer on-forest">
       <div className="page-width">
         <motion.div className="footer-top" {...groupOnView(0.1)}>
           <motion.div className="footer-brand" variants={rise}>
@@ -386,18 +396,23 @@ export function SiteFooter() {
             </Link>
             <p>Setiap porsi berarti. Setiap sisa bercerita.</p>
             <Link href="/masuk/" className="footer-cta">
-              Coba demo <ArrowUpRight size={16} />
+              Masuk <ArrowUpRight size={16} />
             </Link>
           </motion.div>
-          {FOOTER_NAV.map((group) => (
-            <motion.nav key={group.title} aria-label={group.title} variants={rise}>
-              <h2>{group.title}</h2>
+          {FOOTER_NAV.map((group, i) => (
+            <motion.nav
+              key={group.title}
+              aria-labelledby={`foot-${i}`}
+              variants={rise}
+            >
+              <h2 id={`foot-${i}`}>{group.title}</h2>
               <ul>
                 {group.links.map(([href, label, external]) => (
                   <li key={href}>
                     {external ? (
                       <a href={href} target="_blank" rel="noreferrer">
                         {label} <ArrowUpRight size={13} />
+                        <span className="sr-only"> (membuka tab baru)</span>
                       </a>
                     ) : (
                       <Link href={href}>{label}</Link>

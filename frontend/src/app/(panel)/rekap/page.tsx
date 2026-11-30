@@ -6,7 +6,7 @@ import { FileDown, Printer, Scale } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { lastDays, recap } from "@/lib/agg";
 import { SCHOOLS, SPPG, fmt, fmtDate, school } from "@/lib/data";
-import { PageHead } from "@/components/ui";
+import { PageHead, SegmentedControl } from "@/components/ui";
 
 const PERIODS = [
   { id: 1, label: "Harian" },
@@ -152,13 +152,18 @@ export default function Rekap() {
           title="Rekap data sisa pangan"
           desc="Berat sisa per kategori pangan dan skor daya terima, siap diunduh sebagai data pendukung."
         >
-          <button onClick={() => window.print()} className="btn btn-outline">
-            <Printer className="h-[18px] w-[18px]" aria-hidden /> Unduh PDF
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn btn-outline"
+          >
+            <Printer className="h-[18px] w-[18px]" aria-hidden /> Cetak / simpan PDF
           </button>
-          <button onClick={exportXlsx} className="btn btn-primary">
+          <button type="button" onClick={exportXlsx} className="btn btn-primary">
             <FileDown className="h-[18px] w-[18px]" aria-hidden /> Unduh Excel (.xlsx)
           </button>
           <button
+            type="button"
             onClick={csv}
             className="btn btn-ghost text-[13px] text-ink-3 hover:text-ink"
             title="Unduh format teks CSV"
@@ -168,22 +173,12 @@ export default function Rekap() {
         </PageHead>
 
         <div className="mb-6 flex flex-wrap items-end gap-3">
-          <div
-            role="group"
-            aria-label="Periode"
-            className="inline-flex rounded-md border border-line bg-panel p-1"
-          >
-            {PERIODS.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setPeriod(p.id)}
-                aria-pressed={period === p.id}
-                className={`min-h-[38px] rounded-[7px] px-4 text-[14px] font-semibold transition-colors ${period === p.id ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"}`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Periode"
+            options={PERIODS}
+            value={period}
+            onChange={setPeriod}
+          />
           <label htmlFor="sch" className="sr-only">
             Sekolah
           </label>
@@ -215,7 +210,7 @@ export default function Rekap() {
                 Mengacu Peraturan BGN No. 1/2026 Pasal 6
               </p>
             </div>
-            <dl className="num grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[13.5px]">
+            <dl className="num grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[14px]">
               <dt className="text-ink-3">SPPG</dt>
               <dd className="font-semibold">{SPPG}</dd>
               <dt className="text-ink-3">Cakupan</dt>
@@ -244,13 +239,13 @@ export default function Rekap() {
           <ul className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 py-5 sm:grid-cols-3 md:px-7 lg:grid-cols-5">
             {byCat.map(([c, kg]) => (
               <li key={c}>
-                <div className="text-[12.5px] font-semibold text-ink-2">
+                <div className="text-[13px] font-semibold text-ink-2">
                   {c}
                 </div>
                 <div className="num text-[18px] font-bold">{fmt(kg, 2)} kg</div>
                 <div className="mt-1.5 h-1.5 rounded-full bg-sunken">
                   <div
-                    className="h-full rounded-full bg-ink-3"
+                    className="h-full rounded-full bg-brand"
                     style={{ width: `${(kg / (byCat[0]?.[1] || 1)) * 100}%` }}
                   />
                 </div>
@@ -270,7 +265,7 @@ export default function Rekap() {
               Rekap berat sisa per tanggal dan kategori pangan
             </caption>
             <thead>
-              <tr className="border-b border-line bg-sunken/60 text-[12.5px] font-semibold text-ink-2">
+              <tr className="border-b border-line bg-sunken/60 text-[13px] font-semibold text-ink-2">
                 <th scope="col" className="px-5 py-2.5 md:pl-7">
                   Tanggal
                 </th>
@@ -300,15 +295,28 @@ export default function Rekap() {
                         : "border-t border-line/60"
                     }
                   >
-                    <td className="num whitespace-nowrap px-5 py-2.5 align-top font-semibold md:pl-7">
-                      {first
-                        ? fmtDate(r.date, {
+                    {first ? (
+                      <th
+                        scope="row"
+                        className="num whitespace-nowrap px-5 py-2.5 text-left align-top font-semibold md:pl-7"
+                      >
+                        {fmtDate(r.date, {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </th>
+                    ) : (
+                      <td className="num whitespace-nowrap px-5 py-2.5 align-top font-semibold md:pl-7">
+                        <span className="sr-only">
+                          {fmtDate(r.date, {
                             weekday: "short",
                             day: "numeric",
                             month: "short",
-                          })
-                        : ""}
-                    </td>
+                          })}
+                        </span>
+                      </td>
+                    )}
                     <td className="px-3 py-2.5">{r.category}</td>
                     <td className="px-3 py-2.5 text-ink-2">{r.menu}</td>
                     <td className="num px-3 py-2.5 text-right font-semibold">
@@ -333,7 +341,7 @@ export default function Rekap() {
           </table>
         </div>
 
-        <footer className="border-t border-line bg-info-soft/60 px-5 py-4 text-[13.5px] leading-relaxed text-ink-2 md:px-7">
+        <footer className="border-t border-line bg-info-soft/60 px-5 py-4 text-[14px] leading-relaxed text-ink-2 md:px-7">
           <strong className="text-ink">Acuan.</strong> Rekap ini mengacu pada
           Pasal 6 Peraturan BGN No. 1/2026 tentang pendataan sisa pangan:
           berat per kategori pangan dalam kilogram, keterangan bahan atau menu,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -27,11 +27,17 @@ export default function Masuk() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [emailErr, setEmailErr] = useState<string | null>(null);
+  const [pwErr, setPwErr] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const pwRef = useRef<HTMLInputElement>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !pw) {
-      return setErr("Isi email dan kata sandi terlebih dahulu.");
+      setEmailErr(email ? null : "Isi email.");
+      setPwErr(pw ? null : "Isi kata sandi.");
+      (email ? pwRef : emailRef).current?.focus();
+      return;
     }
     setBusy(true);
     setErr(null);
@@ -53,12 +59,16 @@ export default function Masuk() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div className="flex flex-col px-5 py-6 md:px-12">
-        <div className="flex items-center justify-between">
-          <Link href="/" aria-label="Ke beranda PiringCek">
+        <header className="flex items-center justify-between">
+          <Link
+            href="/"
+            aria-label="Ke beranda PiringCek"
+            className="inline-flex min-h-[44px] items-center"
+          >
             <Logo />
           </Link>
           <ThemeToggle />
-        </div>
+        </header>
         <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-8">
           <h1 className="text-[30px] font-extrabold leading-tight">
             Masuk ke PiringCek
@@ -72,16 +82,16 @@ export default function Masuk() {
               signInAsDemo("petugas");
               router.push("/dasbor/");
             }}
-            className="btn btn-accent mt-6 h-13 w-full text-[15.5px]"
+            className="btn btn-accent btn-lg mt-6 w-full"
           >
             <Play className="h-[18px] w-[18px] fill-current" aria-hidden />{" "}
             Masuk Cepat (Mode Demo Instan)
           </button>
-          <p className="mt-2 text-center text-[12.5px] text-ink-3">
+          <p className="mt-2 text-center text-[13px] text-ink-3">
             Langsung masuk menggunakan data contoh SPPG Denpasar Barat 03.
           </p>
 
-          <div className="my-6 flex items-center gap-3 text-[12.5px] font-semibold text-ink-3">
+          <div className="my-6 flex items-center gap-3 text-[13px] font-semibold text-ink-3">
             <span className="h-px flex-1 bg-line" /> ATAU MASUK DENGAN AKUN{" "}
             <span className="h-px flex-1 bg-line" />
           </div>
@@ -90,9 +100,9 @@ export default function Masuk() {
             {err && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-high-soft px-3.5 py-3 text-[14px] font-semibold text-high animate-in fade-in slide-in-from-top-1"
+                className="flex items-start gap-2.5 rounded-lg border border-high/30 bg-high-soft px-3.5 py-3 text-[14px] font-semibold text-high"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-high" aria-hidden />
                 <span>{err}</span>
               </div>
             )}
@@ -100,7 +110,7 @@ export default function Masuk() {
             {successMsg && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 text-[14px] font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in slide-in-from-top-1"
+                className="flex items-start gap-2.5 rounded-lg border border-brand/25 bg-brand-soft px-3.5 py-3 text-[14px] font-bold text-brand"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>{successMsg}</span>
@@ -113,8 +123,10 @@ export default function Masuk() {
               </label>
               <input
                 id="email"
+                ref={emailRef}
                 type="email"
                 autoComplete="email"
+                required
                 disabled={busy || !!successMsg}
                 value={email}
                 onChange={(e) => {
@@ -122,16 +134,14 @@ export default function Masuk() {
                   setErr(null);
                   setEmailErr(null);
                 }}
-                onBlur={() =>
-                  setEmailErr(
-                    email && !/^\S+@\S+\.\S+$/.test(email)
-                      ? "Tulis email lengkap, contoh gizi@sppg.go.id."
-                      : null,
-                  )
-                }
+                onBlur={() => {
+                  if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+                    setEmailErr("Tulis email lengkap, contoh gizi@sppg.go.id.");
+                  }
+                }}
                 className="field mt-1.5"
                 placeholder="nama@sppg.go.id"
-                aria-invalid={!!err || !!emailErr}
+                aria-invalid={!!emailErr}
                 aria-describedby={emailErr ? "email-err" : undefined}
               />
               {emailErr && (
@@ -150,17 +160,21 @@ export default function Masuk() {
               <div className="relative mt-1.5">
                 <input
                   id="pw"
+                  ref={pwRef}
                   type={show ? "text" : "password"}
                   autoComplete="current-password"
+                  required
                   disabled={busy || !!successMsg}
                   value={pw}
                   onChange={(e) => {
                     setPw(e.target.value);
                     setErr(null);
+                    setPwErr(null);
                   }}
                   className="field pr-12"
                   placeholder="Kata sandi akun"
-                  aria-invalid={!!err}
+                  aria-invalid={!!pwErr}
+                  aria-describedby={pwErr ? "pw-err" : undefined}
                 />
                 <button
                   type="button"
@@ -178,17 +192,22 @@ export default function Masuk() {
                   )}
                 </button>
               </div>
+              {pwErr && (
+                <p id="pw-err" className="mt-1.5 text-[13px] font-medium text-high">
+                  {pwErr}
+                </p>
+              )}
             </div>
             <button
               type="submit"
               disabled={busy || !!successMsg}
               className={`btn btn-primary h-12 w-full text-[15px] font-bold transition-all ${
                 busy ? "opacity-90 cursor-wait" : ""
-              } ${successMsg ? "bg-emerald-600 hover:bg-emerald-600 text-white" : ""}`}
+              }`}
             >
               {busy ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+                  <Loader2 className="h-4 w-4 motion-safe:animate-spin shrink-0" aria-hidden />
                   <span>Memverifikasi akun…</span>
                 </>
               ) : successMsg ? (
@@ -207,16 +226,16 @@ export default function Masuk() {
         </main>
         <Link
           href="/"
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-[14px] font-semibold text-ink-2 hover:text-ink"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-ink-2 hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Kembali ke beranda
         </Link>
       </div>
 
-      <aside className="login-photo relative hidden overflow-hidden lg:block">
+      <aside className="login-photo on-forest relative hidden overflow-hidden lg:block">
         <img
           src="/images/vegetables.jpg"
-          alt="Sajian sayuran segar"
+          alt=""
           width="1000"
           height="1000"
         />

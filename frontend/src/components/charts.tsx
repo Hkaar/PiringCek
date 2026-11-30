@@ -44,7 +44,7 @@ export function SlotBars({
                 {r.label}
               </div>
               {r.sub && (
-                <div className="truncate text-[12.5px] text-ink-3">{r.sub}</div>
+                <div className="truncate text-[13px] text-ink-3">{r.sub}</div>
               )}
             </div>
             <div className="relative order-3 col-span-2 h-6 rounded-sm bg-sunken sm:order-none sm:col-span-1 sm:h-7">
@@ -144,8 +144,7 @@ export function TrendChart({
         ref={ref}
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full"
-        role="img"
-        aria-label={`Tren rata-rata persen sisa: ${points.map((p) => `${p.sub} ${fmt(p.pct, 1)}%`).join(", ")}`}
+        aria-hidden
       >
         <defs>
           <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
@@ -169,7 +168,7 @@ export function TrendChart({
                 x={L - 8}
                 y={y(v) + 4}
                 textAnchor="end"
-                fontSize="11.5"
+                fontSize="12"
                 fill="rgb(var(--ink-3))"
                 className="num"
               >
@@ -226,7 +225,7 @@ export function TrendChart({
                 x={x(i)}
                 y={H - B + 33}
                 textAnchor="middle"
-                fontSize="11"
+                fontSize="12"
                 fill="rgb(var(--ink-3))"
                 className="num"
               >
@@ -236,6 +235,25 @@ export function TrendChart({
           );
         })}
       </svg>
+      <table className="sr-only">
+        <caption>Rata-rata persen sisa per hari</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hari</th>
+            <th scope="col">Sisa</th>
+          </tr>
+        </thead>
+        <tbody>
+          {points.map((p, i) => (
+            <tr key={i}>
+              <th scope="row">
+                {p.label} {p.sub}
+              </th>
+              <td>{fmt(p.pct, 1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

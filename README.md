@@ -43,7 +43,7 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-Alur demo: Beranda → Coba demo → Masuk sebagai demo → Scan ompreng → Ambil foto → Koreksi (opsional) → Simpan → Riwayat.
+Alur demo: Beranda → Masuk → Masuk sebagai demo → Scan ompreng → Ambil foto → Koreksi (opsional) → Simpan → Riwayat.
 
 Mode demo hanya simulasi: analisis foto bukan AI sungguhan, data tidak keluar dari browser.
 

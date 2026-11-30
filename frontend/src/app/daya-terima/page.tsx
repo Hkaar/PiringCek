@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { gsap } from "gsap";
@@ -31,7 +31,14 @@ function Face({ v, size = 52 }: { v: number; size?: number }) {
   ][v - 1];
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
-      <circle cx="24" cy="24" r="22" fill={c} />
+      <circle
+        cx="24"
+        cy="24"
+        r="22"
+        fill={c}
+        strokeWidth={1.5}
+        style={{ stroke: "rgb(var(--ink))", strokeOpacity: 0.55 }}
+      />
       <circle cx="24" cy="24" r="22" fill="url(#shine)" />
       {v === 1 ? (
         <g>
@@ -86,6 +93,19 @@ function DayaTerimaFlow() {
   const [sendError, setSendError] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const count = Object.keys(ans).length;
+  const doneHeadingRef = useRef<HTMLHeadingElement>(null);
+  const wasDone = useRef(false);
+
+  useEffect(() => {
+    if (done) {
+      doneHeadingRef.current?.focus();
+    } else if (wasDone.current) {
+      root.current
+        ?.querySelector<HTMLInputElement>('fieldset input[type="radio"]')
+        ?.focus();
+    }
+    wasDone.current = done;
+  }, [done]);
 
   const { contextSafe } = useGSAP({ scope: root });
   const pop = contextSafe((el: HTMLElement) => {
@@ -134,12 +154,12 @@ function DayaTerimaFlow() {
         </defs>
       </svg>
       <div className="mx-auto max-w-[560px] px-4 pb-36 pt-6">
-        <div className="flex items-center justify-between">
+        <header className="flex items-center justify-between">
           <Logo />
-          <span className="text-[13px] font-semibold text-ink-3">
+          <span className="text-[13px] font-semibold text-ink-2">
             {school(sch).name}
           </span>
-        </div>
+        </header>
 
         {done ? (
           <main className="grid min-h-[70dvh] place-items-center text-center">
@@ -147,7 +167,11 @@ function DayaTerimaFlow() {
               <div className="mx-auto flex w-fit gap-1">
                 <Face v={5} size={88} />
               </div>
-              <h1 className="mt-6 text-[32px] font-extrabold leading-tight">
+              <h1
+                ref={doneHeadingRef}
+                tabIndex={-1}
+                className="mt-6 text-[32px] font-extrabold leading-tight focus:outline-none"
+              >
                 Terima kasih!
               </h1>
               <p className="mx-auto mt-2 max-w-[28ch] text-[18px] text-ink-2">
@@ -174,10 +198,10 @@ function DayaTerimaFlow() {
             <p className="mt-2 text-[17px] text-ink-2">
               Pilih satu wajah untuk tiap makanan. Tidak ada jawaban yang salah.
             </p>
-            <p className="mt-3 text-[12px] text-ink-3">
+            <p className="mt-3 text-[12px] text-ink-2">
               Formulir demo: jawabanmu hanya tersimpan di perangkat ini.
             </p>
-            <p className="num mt-1 text-[13.5px] text-ink-3">
+            <p className="num mt-1 text-[14px] text-ink-2">
               {fmtDate(TODAY, {
                 weekday: "long",
                 day: "numeric",
@@ -195,15 +219,14 @@ function DayaTerimaFlow() {
                     className="rounded-xl border border-line bg-panel p-4 shadow-lift"
                   >
                     <fieldset>
-                      <legend className="flex w-full items-baseline justify-between gap-2 text-[19px] font-bold">
+                      <legend className="w-full text-[19px] font-bold">
                         {d.name}
-                        <span
-                          className={`text-[14px] font-semibold ${sel ? "text-ink-2" : "text-ink-3"}`}
-                          aria-live="polite"
-                        >
-                          {sel ? SCALE[sel - 1].label : "Belum dipilih"}
-                        </span>
                       </legend>
+                      <p
+                        className={`mt-0.5 text-[14px] font-semibold ${sel ? "text-ink-2" : "text-ink-3"}`}
+                      >
+                        {sel ? SCALE[sel - 1].label : "Belum dipilih"}
+                      </p>
                       <div className="mt-3 grid grid-cols-5 gap-1.5">
                         {SCALE.map((s) => {
                           const on = sel === s.v;
@@ -224,17 +247,21 @@ function DayaTerimaFlow() {
                                 className="peer sr-only"
                               />
                               <span
-                                className={`flex min-h-[72px] flex-col items-center justify-center rounded-lg border-2 transition-[opacity,filter,border-color,background-color] duration-200 peer-focus-visible:outline peer-focus-visible:outline-[2.5px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-info ${
+                                className={`flex min-h-[72px] flex-col items-center justify-start gap-1 rounded-lg border-2 px-0.5 pb-2 pt-2 transition-[border-color,background-color] duration-200 peer-focus-visible:outline peer-focus-visible:outline-[2.5px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-info ${
                                   on
                                     ? "border-ink bg-sunken"
-                                    : sel
-                                      ? "border-transparent opacity-45 grayscale-[0.6]"
-                                      : "border-transparent hover:bg-sunken"
+                                    : "border-transparent hover:bg-sunken"
                                 }`}
                               >
-                                <Face v={s.v} />
-                                <span className="sr-only">
-                                  {s.v}, {s.label}
+                                <span
+                                  className={`transition-[opacity,filter] duration-200 ${
+                                    !on && sel ? "opacity-45 grayscale-[0.6]" : ""
+                                  }`}
+                                >
+                                  <Face v={s.v} />
+                                </span>
+                                <span className="text-center text-[13px] font-semibold leading-tight text-ink-2">
+                                  {s.label}
                                 </span>
                               </span>
                             </label>
@@ -246,47 +273,54 @@ function DayaTerimaFlow() {
                 );
               })}
             </ol>
+
+            <div className="fixed inset-x-0 bottom-0 border-t border-line bg-panel/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+              <div className="mx-auto flex max-w-[560px] items-center gap-3">
+                <div className="flex-1">
+                  <div
+                    id="sisa-hint"
+                    className="num text-[14px] font-semibold text-ink-2"
+                    aria-live="polite"
+                  >
+                    {count} dari {menu.length} sudah dipilih
+                    <div className="mt-1.5 h-1.5 rounded-full bg-sunken">
+                      <div
+                        className="h-full rounded-full bg-accent transition-[width] duration-300"
+                        style={{ width: `${(count / menu.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  {sendError && (
+                    <p
+                      role="alert"
+                      className="mt-1.5 text-[13px] font-semibold text-high"
+                    >
+                      {sendError}
+                    </p>
+                  )}
+                </div>
+                <button
+                  disabled={count < menu.length || sending}
+                  onClick={submit}
+                  aria-describedby="sisa-hint"
+                  className="btn btn-accent h-14 px-7 text-[17px]"
+                >
+                  {sending ? "Mengirim…" : "Kirim"}
+                </button>
+              </div>
+            </div>
+
+            <p className="mt-6 text-center">
+              <Link
+                href="/dasbor/"
+                className="inline-flex min-h-[44px] items-center text-[13px] text-ink-2 underline"
+              >
+                Kembali ke dasbor petugas
+              </Link>
+            </p>
           </main>
         )}
       </div>
-
-      {!done && (
-        <div className="fixed inset-x-0 bottom-0 border-t border-line bg-panel/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-          <div className="mx-auto flex max-w-[560px] items-center gap-3">
-            <div
-              className="num flex-1 text-[14px] font-semibold text-ink-2"
-              aria-live="polite"
-            >
-              {count} dari {menu.length} sudah dipilih
-              <div className="mt-1.5 h-1.5 rounded-full bg-sunken">
-                <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-300"
-                  style={{ width: `${(count / menu.length) * 100}%` }}
-                />
-              </div>
-              {sendError && (
-                <p role="alert" className="mt-1.5 text-[13px] font-semibold text-high">
-                  {sendError}
-                </p>
-              )}
-            </div>
-            <button
-              disabled={count < menu.length || sending}
-              onClick={submit}
-              className="btn btn-accent h-14 px-7 text-[17px]"
-            >
-              {sending ? "Mengirim…" : "Kirim"}
-            </button>
-          </div>
-        </div>
-      )}
-      {!done && (
-        <p className="pb-28 text-center text-[12.5px] text-ink-3">
-          <Link href="/dasbor/" className="underline">
-            Kembali ke dasbor petugas
-          </Link>
-        </p>
-      )}
     </div>
   );
 }
