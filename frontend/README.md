@@ -35,7 +35,7 @@ Folder `out/` adalah hasil ekspor yang dapat dilayani oleh hosting statis. Untuk
 
 ## Alur demo
 
-Beranda → Coba demo → Masuk sebagai demo → Scan ompreng → Ambil foto → Koreksi (opsional) → Simpan → Riwayat. Rekap menyediakan ekspor CSV; daya terima menyimpan jawaban lokal.
+Beranda → Masuk → Masuk sebagai demo → Scan ompreng → Ambil foto → Koreksi (opsional) → Simpan → Riwayat. Rekap menyediakan ekspor CSV; daya terima menyimpan jawaban lokal.
 
 ## Batas preview
 

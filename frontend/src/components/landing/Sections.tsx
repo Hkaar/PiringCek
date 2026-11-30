@@ -73,7 +73,7 @@ export function SiteHeader() {
         <div className="header-actions">
           <ThemeToggle />
           <Link href="/masuk/" className="btn btn-primary">
-            Coba demo <ArrowUpRight size={16} />
+            Masuk <ArrowUpRight size={16} />
           </Link>
         </div>
       </div>
@@ -383,7 +383,7 @@ const FOOTER_NAV: { title: string; links: [string, string, boolean?][] }[] = [
   {
     title: "Mulai",
     links: [
-      ["/masuk/", "Coba demo"],
+      ["/masuk/", "Masuk"],
       ["/daya-terima/", "Formulir daya terima"],
     ],
   },
@@ -410,7 +410,7 @@ export function SiteFooter() {
             </Link>
             <p>Setiap porsi berarti. Setiap sisa bercerita.</p>
             <Link href="/masuk/" className="footer-cta">
-              Coba demo <ArrowUpRight size={16} />
+              Masuk <ArrowUpRight size={16} />
             </Link>
           </motion.div>
           {FOOTER_NAV.map((group, i) => (
