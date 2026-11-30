@@ -53,7 +53,7 @@ function Riwayat() {
         desc="Setiap ompreng yang sudah difoto, terbaru di atas."
       />
       <div
-        className="mb-5 flex flex-wrap gap-2"
+        className="mb-4 flex flex-wrap gap-2"
         role="group"
         aria-label="Saring menurut sekolah"
       >
@@ -64,7 +64,7 @@ function Riwayat() {
               router.replace(s.id ? `/riwayat/?sekolah=${s.id}` : "/riwayat/")
             }
             aria-pressed={sch === s.id}
-            className={`min-h-[40px] rounded-full border px-4 text-[14px] font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-full border px-4 text-[14px] font-semibold transition-colors ${
               sch === s.id
                 ? "border-brand bg-brand text-brand-ink"
                 : "border-line bg-panel text-ink-2 hover:text-ink"
@@ -74,10 +74,13 @@ function Riwayat() {
           </button>
         ))}
       </div>
+      <p role="status" className="mb-4 text-[14px] text-ink-2">
+        {shown.length} scan ditampilkan
+      </p>
 
       {groups.length === 0 && (
         <div className="panel px-6 py-12 text-center">
-          <p className="text-lg font-bold">Belum ada scan untuk sekolah ini</p>
+          <h2 className="text-lg font-bold">Belum ada scan untuk sekolah ini</h2>
           <Link href={`/scan/?sekolah=${sch}`} className="btn btn-primary mt-5">
             Scan ompreng
           </Link>
@@ -136,7 +139,7 @@ function Riwayat() {
                         <div className="num text-[17px] font-extrabold">
                           {fmt(t.pct)}%
                         </div>
-                        <div className="num text-[12.5px] text-ink-3">
+                        <div className="num text-[13px] text-ink-3">
                           {fmt(t.gram)} g sisa
                         </div>
                       </div>
