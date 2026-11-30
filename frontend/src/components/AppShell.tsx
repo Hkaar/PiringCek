@@ -66,9 +66,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo />
         </Link>
         <div className="mx-2 mt-5 rounded-md bg-sunken px-3 py-2.5">
-          <div className="text-[13px] font-bold text-ink">{SPPG}</div>
+          <div className="text-[13px] font-bold text-ink">
+            {user?.sppgName || SPPG}
+          </div>
           <div className="text-[12.5px] text-ink-3">
-            {fmtDate(TODAY, {
+            {new Date().toLocaleDateString("id-ID", {
               weekday: "long",
               day: "numeric",
               month: "long",
