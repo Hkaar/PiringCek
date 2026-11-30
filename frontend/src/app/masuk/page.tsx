@@ -13,11 +13,9 @@ import {
   Loader2,
   LogIn,
   Play,
-  ShieldCheck,
-  UserCheck,
 } from "lucide-react";
 import { Logo, ThemeToggle } from "@/components/ui";
-import { PRESET_ACCOUNTS, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 
 export default function Masuk() {
   const router = useRouter();
@@ -50,13 +48,6 @@ export default function Masuk() {
     } else {
       setErr(res.error || "Gagal masuk. Periksa kembali email dan kata sandi.");
     }
-  };
-
-  const fillAccount = (accountEmail: string) => {
-    setEmail(accountEmail);
-    setPw(accountEmail.includes("admin") ? "password123" : "sppg2026");
-    setErr(null);
-    setEmailErr(null);
   };
 
   return (
@@ -213,37 +204,6 @@ export default function Masuk() {
               )}
             </button>
           </form>
-
-          {/* Akun demo siap pakai */}
-          <div className="mt-6 rounded-lg border border-line bg-sunken/60 p-3.5">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
-              <ShieldCheck className="h-4 w-4 text-brand" aria-hidden /> Akun
-              Resmi SPPG untuk Pengujian:
-            </div>
-            <div className="mt-2.5 space-y-1.5">
-              {PRESET_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => fillAccount(acc.email)}
-                  className="flex w-full items-center justify-between rounded-md border border-line/70 bg-panel px-3 py-2 text-left text-[13px] hover:border-brand hover:bg-brand-soft/40 transition-colors"
-                >
-                  <div>
-                    <div className="font-semibold text-ink">{acc.name}</div>
-                    <div className="text-[12px] text-ink-3">
-                      {acc.email} • {acc.roleLabel}
-                    </div>
-                  </div>
-                  <span className="text-[12px] font-semibold text-brand">
-                    Pilih
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-[11.5px] text-ink-3">
-              Kata sandi uji coba: <code className="font-mono">sppg2026</code>
-            </p>
-          </div>
         </main>
         <Link
           href="/"
