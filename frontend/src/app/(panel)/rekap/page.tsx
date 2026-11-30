@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import * as XLSX from "xlsx";
 import { FileDown, Printer, Scale } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { lastDays, recap } from "@/lib/agg";
@@ -17,7 +18,7 @@ export default function Rekap() {
   const { scans, acceptance } = useStore();
   const [period, setPeriod] = useState(6);
   const [sch, setSch] = useState("");
-  const days = lastDays(period);
+  const days = useMemo(() => lastDays(period, scans), [period, scans]);
   const rows = useMemo(
     () => recap(scans, acceptance, days, sch || undefined),
     [scans, acceptance, period, sch],
@@ -33,6 +34,72 @@ export default function Rekap() {
   }, [rows]);
   const range = `${fmtDate(days[0], { day: "numeric", month: "long", year: "numeric" })}${days.length > 1 ? ` sampai ${fmtDate(days[days.length - 1], { day: "numeric", month: "long", year: "numeric" })}` : ""}`;
   const scope = sch ? school(sch).name : "Semua sekolah";
+
+  const exportXlsx = () => {
+    const wsData: (string | number | null)[][] = [
+      ["Rekap Data Sisa Pangan (Peraturan BGN No. 1/2026 Pasal 6)"],
+      [`SPPG: ${SPPG}`, `Cakupan: ${scope}`, `Periode: ${range}`],
+      [],
+      [
+        "Tanggal",
+        "Kategori Pangan",
+        "Menu",
+        "Berat Sisa (kg)",
+        "Jumlah Ompreng",
+        "Skor Daya Terima (1-5)",
+      ],
+      ...rows.map((r) => [
+        r.date,
+        r.category,
+        r.menu,
+        Number(r.kg.toFixed(3)),
+        r.trays,
+        r.acceptance > 0 ? Number(r.acceptance.toFixed(2)) : null,
+      ]),
+      [
+        "Total",
+        "",
+        "",
+        Number(total.toFixed(3)),
+        rows.reduce((s, r) => s + r.trays, 0),
+        "",
+      ],
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    // Set lebar kolom yang proporsional dan rapi
+    ws["!cols"] = [
+      { wch: 14 },
+      { wch: 20 },
+      { wch: 32 },
+      { wch: 16 },
+      { wch: 18 },
+      { wch: 24 },
+    ];
+
+    // Formula excel dinamis untuk baris total jika ada data
+    if (rows.length > 0) {
+      const totalRow = 4 + rows.length + 1;
+      ws[`D${totalRow}`] = {
+        t: "n",
+        f: `SUM(D5:D${4 + rows.length})`,
+        v: Number(total.toFixed(3)),
+      };
+      ws[`E${totalRow}`] = {
+        t: "n",
+        f: `SUM(E5:E${4 + rows.length})`,
+        v: rows.reduce((s, r) => s + r.trays, 0),
+      };
+    }
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Sisa Pangan");
+
+    const startD = days[0] ?? "awal";
+    const endD = days[days.length - 1] ?? "akhir";
+    XLSX.writeFile(wb, `rekap-sisa-pangan-${startD}_${endD}.xlsx`);
+  };
 
   const csv = () => {
     const head = [
@@ -71,7 +138,9 @@ export default function Rekap() {
     a.href = URL.createObjectURL(
       new Blob([text], { type: "text/csv;charset=utf-8" }),
     );
-    a.download = `rekap-sisa-pangan-${days[0]}_${days[days.length - 1]}.csv`;
+    const startD = days[0] ?? "awal";
+    const endD = days[days.length - 1] ?? "akhir";
+    a.download = `rekap-sisa-pangan-${startD}_${endD}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -86,9 +155,15 @@ export default function Rekap() {
           <button onClick={() => window.print()} className="btn btn-outline">
             <Printer className="h-[18px] w-[18px]" aria-hidden /> Unduh PDF
           </button>
-          <button onClick={csv} className="btn btn-primary">
-            <FileDown className="h-[18px] w-[18px]" aria-hidden /> Unduh Excel
-            (.csv)
+          <button onClick={exportXlsx} className="btn btn-primary">
+            <FileDown className="h-[18px] w-[18px]" aria-hidden /> Unduh Excel (.xlsx)
+          </button>
+          <button
+            onClick={csv}
+            className="btn btn-ghost text-[13px] text-ink-3 hover:text-ink"
+            title="Unduh format teks CSV"
+          >
+            Format .csv
           </button>
         </PageHead>
 

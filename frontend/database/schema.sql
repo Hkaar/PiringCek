@@ -20,6 +20,19 @@ CREATE TABLE IF NOT EXISTS sppg (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 2.1 TABEL ADMIN SPPG (Akun Administrator Satuan Pelayanan)
+-- Relasi: 1 Akun Admin -> 1 SPPG.
+CREATE TABLE IF NOT EXISTS admin_sppg (
+    id VARCHAR(64) PRIMARY KEY,
+    sppg_id VARCHAR(64) NOT NULL REFERENCES sppg(id) ON DELETE CASCADE,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    nama VARCHAR(150) NOT NULL,
+    peran VARCHAR(50) NOT NULL DEFAULT 'admin_sppg',
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- 3. TABEL SEKOLAH (Sekolah Penerima Layanan MBG)
 CREATE TABLE IF NOT EXISTS sekolah (
     id VARCHAR(64) PRIMARY KEY,
@@ -109,6 +122,9 @@ CREATE TABLE IF NOT EXISTS saran_menu (
 );
 
 -- INDEXES UNTUK PERFORMA QUERY
+CREATE INDEX IF NOT EXISTS idx_admin_sppg_sppg_id ON admin_sppg(sppg_id);
+CREATE INDEX IF NOT EXISTS idx_sekolah_sppg_id ON sekolah(sppg_id);
+CREATE INDEX IF NOT EXISTS idx_scan_sppg_id ON scan(sppg_id);
 CREATE INDEX IF NOT EXISTS idx_scan_tanggal ON scan(tanggal);
 CREATE INDEX IF NOT EXISTS idx_scan_sekolah ON scan(sekolah_id);
 CREATE INDEX IF NOT EXISTS idx_hasil_sekat_scan ON hasil_sekat(scan_id);

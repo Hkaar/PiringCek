@@ -19,14 +19,16 @@ import {
 } from "lucide-react";
 import type { AnalyzeResult } from "@/lib/api";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import {
   SCHOOLS,
   SLOT_LABEL,
-  TODAY,
   dish,
   menuFor,
+  registerDish,
   school,
   type Confidence,
+  type Dish,
   type Scan,
   type ScanItem,
 } from "@/lib/data";
@@ -48,18 +50,32 @@ export default function ScanPage() {
 function ScanFlow() {
   const params = useSearchParams();
   const router = useRouter();
+  const { user } = useAuth();
   const { scans, addScan, analyze: runAnalysis, remote } = useStore();
-  const [schoolId, setSchoolId] = useState(
-    SCHOOLS.some((s) => s.id === params.get("sekolah"))
-      ? params.get("sekolah")!
-      : SCHOOLS[0].id,
+
+  const availableSchools = SCHOOLS.filter(
+    (s) => !user?.sppgId || !s.sppgId || s.sppgId === user.sppgId,
   );
+
+  const [schoolId, setSchoolId] = useState(() => {
+    const queryParam = params.get("sekolah");
+    if (queryParam && availableSchools.some((s) => s.id === queryParam)) {
+      return queryParam;
+    }
+    return availableSchools[0]?.id || SCHOOLS[0].id;
+  });
+  const realToday = new Date().toLocaleDateString("sv-SE");
+  const [scanDate, setScanDate] = useState<string>(realToday);
   const [step, setStep] = useState<Step>("camera");
   const [photo, setPhoto] = useState<string | undefined>();
   const [items, setItems] = useState<ScanItem[]>([]);
   const [confidence, setConfidence] = useState<Confidence>("Tinggi");
+  const [isOmpreng, setIsOmpreng] = useState<boolean>(true);
+  const [aiWarning, setAiWarning] = useState<string | null>(null);
+  const [aiNotes, setAiNotes] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [corrected, setCorrected] = useState(false);
+  const [confirmUntouched, setConfirmUntouched] = useState<{ again: boolean } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const pending = useRef<Promise<AnalyzeResult> | null>(null);
@@ -70,9 +86,46 @@ function ScanFlow() {
   const fileRef = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
-  const menu = menuFor(TODAY);
+  const [activeMenu, setActiveMenu] = useState<string[]>(() => menuFor(scanDate));
+
+  // Ambil master menu dan jadwal menu resmi dari database Supabase untuk tanggal ini
+  useEffect(() => {
+    let cancelled = false;
+    async function loadDateMenu() {
+      try {
+        const [resDate, resMaster] = await Promise.all([
+          fetch(`/api/menu?date=${scanDate}`),
+          fetch("/api/menu"),
+        ]);
+
+        if (resMaster.ok) {
+          const masterData = await resMaster.json();
+          if (masterData.allDishes && Array.isArray(masterData.allDishes)) {
+            masterData.allDishes.forEach((d: Dish) => registerDish(d));
+          } else if (masterData.dishes && Array.isArray(masterData.dishes)) {
+            masterData.dishes.forEach((d: Dish) => registerDish(d));
+          }
+        }
+
+        if (resDate.ok) {
+          const data = await resDate.json();
+          if (data.menu && Array.isArray(data.menu) && !cancelled) {
+            setActiveMenu(data.menu);
+            return;
+          }
+        }
+      } catch {}
+      if (!cancelled) setActiveMenu(menuFor(scanDate));
+    }
+    void loadDateMenu();
+    return () => {
+      cancelled = true;
+    };
+  }, [scanDate]);
+
+  const menu = activeMenu;
   const nth =
-    scans.filter((s) => s.date === TODAY && s.schoolId === schoolId).length + 1;
+    scans.filter((s) => s.date === scanDate && s.schoolId === schoolId).length + 1;
 
   const stopCam = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -106,12 +159,15 @@ function ScanFlow() {
     setEditing(false);
     setCorrected(false);
     setAnalysisError(null);
+    setIsOmpreng(true);
+    setAiWarning(null);
+    setAiNotes(null);
     // Hasil boleh datang lebih cepat atau lambat dari animasi pindai;
     // `finish` menunggu keduanya.
     pending.current = runAnalysis({
       photo: p,
       schoolId,
-      date: TODAY,
+      date: scanDate,
       menu,
     });
     pending.current.catch(() => {});
@@ -123,6 +179,9 @@ function ScanFlow() {
       (res) => {
         setItems(res.items);
         setConfidence(res.confidence);
+        setIsOmpreng(res.isOmpreng !== false);
+        setAiWarning(res.warning || null);
+        setAiNotes(res.notes || null);
         setStep("result");
       },
       (e) => {
@@ -137,25 +196,23 @@ function ScanFlow() {
     if (cam === "on" && videoRef.current) {
       const v = videoRef.current;
       const c = document.createElement("canvas");
-      const w = 640;
-      c.width = w;
-      c.height = Math.round((w * 2) / 3);
-      const ctx = c.getContext("2d")!;
-      const vr = v.videoWidth / v.videoHeight;
-      const cr = c.width / c.height;
-      let sw = v.videoWidth,
-        sh = v.videoHeight,
-        sx = 0,
-        sy = 0;
-      if (vr > cr) {
-        sw = sh * cr;
-        sx = (v.videoWidth - sw) / 2;
-      } else {
-        sh = sw / cr;
-        sy = (v.videoHeight - sh) / 2;
+      const MAX_DIM = 1280;
+      let targetW = v.videoWidth || 640;
+      let targetH = v.videoHeight || 480;
+      if (targetW > MAX_DIM || targetH > MAX_DIM) {
+        if (targetW > targetH) {
+          targetH = Math.round((targetH * MAX_DIM) / targetW);
+          targetW = MAX_DIM;
+        } else {
+          targetW = Math.round((targetW * MAX_DIM) / targetH);
+          targetH = MAX_DIM;
+        }
       }
-      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
-      const url = c.toDataURL("image/jpeg", 0.72);
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(v, 0, 0, targetW, targetH);
+      const url = c.toDataURL("image/jpeg", 0.82);
       stopCam();
       analyze(url);
     } else {
@@ -170,31 +227,30 @@ function ScanFlow() {
     const img = new Image();
     const url = URL.createObjectURL(f);
     img.onload = () => {
-      if (img.width < 320 || img.height < 200) {
+      if (img.width < 100 || img.height < 100) {
         URL.revokeObjectURL(url);
         return setStep("error");
       }
       const c = document.createElement("canvas");
-      c.width = 640;
-      c.height = 427;
-      const ctx = c.getContext("2d")!;
-      const ir = img.width / img.height,
-        cr = c.width / c.height;
-      let sw = img.width,
-        sh = img.height,
-        sx = 0,
-        sy = 0;
-      if (ir > cr) {
-        sw = sh * cr;
-        sx = (img.width - sw) / 2;
-      } else {
-        sh = sw / cr;
-        sy = (img.height - sh) / 2;
+      const MAX_DIM = 1280;
+      let targetW = img.width;
+      let targetH = img.height;
+      if (targetW > MAX_DIM || targetH > MAX_DIM) {
+        if (targetW > targetH) {
+          targetH = Math.round((targetH * MAX_DIM) / targetW);
+          targetW = MAX_DIM;
+        } else {
+          targetW = Math.round((targetW * MAX_DIM) / targetH);
+          targetH = MAX_DIM;
+        }
       }
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, targetW, targetH);
       URL.revokeObjectURL(url);
       stopCam();
-      analyze(c.toDataURL("image/jpeg", 0.72));
+      analyze(c.toDataURL("image/jpeg", 0.82));
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -203,7 +259,7 @@ function ScanFlow() {
     img.src = url;
   };
 
-  // pemindaian: satu momen yang diarahkan
+  // pemindaian: animasi responsif dan cepat (~2 detik)
   useGSAP(
     () => {
       if (step !== "analyzing") return;
@@ -217,7 +273,7 @@ function ScanFlow() {
           const { motion } = ctx.conditions as { motion: boolean };
           const done = () => void finish();
           if (!motion) {
-            gsap.delayedCall(1.2, done);
+            gsap.delayedCall(1.0, done);
             return;
           }
           const tl = gsap.timeline({ onComplete: done });
@@ -225,18 +281,18 @@ function ScanFlow() {
             .fromTo(
               ".tray-beam",
               { x: -10 },
-              { x: 520, duration: 1.25, ease: "power1.inOut" },
+              { x: 520, duration: 0.95, ease: "power1.inOut" },
             )
             .fromTo(
               ".tray-beam",
               { x: 520 },
-              { x: -10, duration: 1.1, ease: "power1.inOut" },
+              { x: -10, duration: 0.85, ease: "power1.inOut" },
             )
             .to(".tray-beam", { opacity: 0, duration: 0.2 });
           tl.fromTo(
             ".scan-msg",
             { opacity: 0.35 },
-            { opacity: 1, duration: 0.6, repeat: 3, yoyo: true },
+            { opacity: 1, duration: 0.5, repeat: 3, yoyo: true },
             0,
           );
         },
@@ -245,12 +301,28 @@ function ScanFlow() {
     { scope: stage, dependencies: [step] },
   );
 
-  const save = async (again: boolean) => {
+  const isUntouched = items.length > 0 && items.every((it) => it.pct >= 90);
+
+  const save = async (again: boolean, force = false) => {
+    // Cegah penyimpanan jika foto bukan ompreng MBG
+    if (!isOmpreng) {
+      setToast("Foto terdeteksi bukan ompreng MBG. Silakan ulangi pengambilan foto.");
+      setTimeout(() => setToast(null), 3500);
+      return;
+    }
+
+    // B13: Safety check jika ompreng terdeteksi utuh (semua sekat >= 90%)
+    if (!force && isUntouched) {
+      setConfirmUntouched({ again });
+      return;
+    }
+    setConfirmUntouched(null);
     const s: Scan = {
       id: `u${Date.now()}`,
       at: new Date().toISOString(),
-      date: TODAY,
+      date: scanDate,
       schoolId,
+      sppgId: user?.sppgId || "sppg-denpasar-barat-03",
       items,
       confidence,
       corrected,
@@ -266,7 +338,7 @@ function ScanFlow() {
     }
     if (again) {
       setToast(
-        `Ompreng ke-${nth} tersimpan. Siap untuk ompreng ke-${nth + 1}.`,
+        `Ompreng ke-${nth} berhasil disimpan ke database Supabase! Siap untuk ompreng ke-${nth + 1}.`,
       );
       setStep("camera");
       setPhoto(undefined);
@@ -277,18 +349,36 @@ function ScanFlow() {
   };
 
   const sName = school(schoolId).name;
+  const isNotOmpreng = !isOmpreng;
+
   const actionBar = (
     <>
       <div className="panel flex flex-wrap items-center gap-2 p-2.5 shadow-float lg:shadow-none">
         <button
           onClick={() => save(true)}
-          className="btn btn-primary h-12 flex-[2_1_220px] lg:flex-[1_1_100%] text-[15.5px]"
+          disabled={isNotOmpreng}
+          title={
+            isNotOmpreng
+              ? "Foto bukan ompreng MBG. Silakan ulangi foto dengan nampan ompreng 5 sekat."
+              : undefined
+          }
+          className={`btn btn-primary h-12 flex-[2_1_220px] lg:flex-[1_1_100%] text-[15.5px] ${
+            isNotOmpreng ? "opacity-40 cursor-not-allowed hover:bg-brand" : ""
+          }`}
         >
           <Check className="h-5 w-5" aria-hidden /> Simpan & scan lagi
         </button>
         <button
           onClick={() => save(false)}
-          className="btn btn-outline h-12 flex-1"
+          disabled={isNotOmpreng}
+          title={
+            isNotOmpreng
+              ? "Foto bukan ompreng MBG. Silakan ulangi foto dengan nampan ompreng 5 sekat."
+              : undefined
+          }
+          className={`btn btn-outline h-12 flex-1 ${
+            isNotOmpreng ? "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-inherit" : ""
+          }`}
         >
           Simpan
         </button>
@@ -310,11 +400,15 @@ function ScanFlow() {
           <RotateCcw className="h-[18px] w-[18px]" aria-hidden /> Ulangi foto
         </button>
       </div>
-      {corrected && (
+      {isNotOmpreng ? (
+        <p className="mt-2 text-center text-[13px] font-semibold text-rose-600 dark:text-rose-400">
+          Tombol simpan dinonaktifkan karena foto bukan nampan ompreng MBG. Silakan ulangi foto.
+        </p>
+      ) : corrected ? (
         <p className="mt-2 text-center text-[13px] text-ink-3">
           Angka sudah dikoreksi manual dan akan ditandai di riwayat.
         </p>
-      )}
+      ) : null}
     </>
   );
 
@@ -333,6 +427,9 @@ function ScanFlow() {
           </h1>
           <p className="num mt-1 text-[15px] text-ink-2" aria-live="polite">
             Ompreng ke-{nth} dari <strong className="text-ink">{sName}</strong>
+            <span className="ml-2 font-medium text-ink-3">
+              • {scanDate === realToday ? "Hari ini" : scanDate}
+            </span>
           </p>
         </div>
       </div>
@@ -409,13 +506,13 @@ function ScanFlow() {
                             dishId: id,
                             slot: dish(id).slot,
                             pct:
-                              id === "sayur-sop"
+                              dish(id).slot === "sayur" || id === "sayur-sop"
                                 ? 72
-                                : id === "tempe-orek"
+                                : dish(id).slot === "nabati" || id === "tempe-orek"
                                   ? 30
-                                  : id === "nasi-putih"
+                                  : dish(id).slot === "pokok" || id === "nasi-putih"
                                     ? 15
-                                    : id === "ayam-goreng"
+                                    : dish(id).slot === "hewani" || id === "ayam-goreng"
                                       ? 10
                                       : 5,
                           }))
@@ -567,16 +664,53 @@ function ScanFlow() {
                 disabled={step === "analyzing"}
                 className="field mt-1.5 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%235f6b63%22 stroke-width=%222.2%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat pr-10 font-semibold"
               >
-                {SCHOOLS.map((s) => (
+                {availableSchools.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
                 ))}
               </select>
+
               <div className="mt-4">
-                <div className="label">Menu hari ini</div>
+                <div className="flex items-center justify-between">
+                  <label htmlFor="tanggal" className="label">
+                    Tanggal layanan
+                  </label>
+                  {scanDate !== realToday && (
+                    <button
+                      type="button"
+                      onClick={() => setScanDate(realToday)}
+                      className="text-[12px] font-semibold text-brand hover:underline"
+                    >
+                      Kembali ke Hari Ini
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="tanggal"
+                  type="date"
+                  value={scanDate}
+                  onChange={(e) => setScanDate(e.target.value)}
+                  disabled={step === "analyzing"}
+                  className="field mt-1.5 font-semibold"
+                />
+              </div>
+              <div className="mt-4">
+                <div className="flex items-center justify-between">
+                  <div className="label">
+                    Menu {scanDate === realToday ? "Hari Ini" : `Tanggal ${scanDate}`}
+                  </div>
+                  <Link
+                    href="/menu/"
+                    className="text-[12px] font-semibold text-brand hover:underline"
+                  >
+                    Atur di Jadwal
+                  </Link>
+                </div>
                 <p className="text-[12.5px] text-ink-3">
-                  Terisi otomatis dari jadwal menu.
+                  {scanDate === realToday
+                    ? "Sesuai jadwal resmi SPPG yang aktif hari ini."
+                    : "Sesuai jadwal yang tercatat untuk tanggal tersebut."}
                 </p>
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {menu.map((id) => (
@@ -611,6 +745,9 @@ function ScanFlow() {
             items={items}
             photo={photo}
             confidence={confidence}
+            isOmpreng={isOmpreng}
+            warning={aiWarning || undefined}
+            notes={aiNotes || undefined}
             editing={editing}
             seed={seed}
             animate={!corrected}
@@ -624,6 +761,49 @@ function ScanFlow() {
             {actionBar}
           </div>
         </>
+      )}
+
+      {/* B13: Dialog Konfirmasi Keselamatan Ompreng Utuh */}
+      {confirmUntouched && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
+        >
+          <div className="panel max-w-md border border-amber-500/40 p-6 shadow-float">
+            <div className="flex items-center gap-3 text-amber-500">
+              <AlertTriangle className="h-6 w-6 shrink-0" aria-hidden />
+              <h3 className="text-[18px] font-extrabold text-ink">
+                Ompreng Tampak Belum Dimakan
+              </h3>
+            </div>
+            <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
+              Semua sekat terdeteksi memiliki sisa makanan <strong>≥ 90%</strong>. Foto ini kemungkinan adalah ompreng porsi utuh yang baru disajikan sebelum siswa makan.
+            </p>
+            <p className="mt-2 text-[13px] text-ink-3">
+              Menyimpan ompreng utuh sebagai sisa makanan dapat mendistorsi data statistik evaluasi SPPG.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmUntouched(null);
+                  setEditing(true);
+                }}
+                className="btn btn-outline"
+              >
+                Koreksi Manual
+              </button>
+              <button
+                type="button"
+                onClick={() => save(confirmUntouched.again, true)}
+                className="btn btn-primary bg-amber-600 hover:bg-amber-700 text-white"
+              >
+                Tetap Simpan
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

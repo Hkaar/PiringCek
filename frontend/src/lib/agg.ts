@@ -52,7 +52,8 @@ export function slotBreakdown(scans: Scan[], date: string) {
 }
 
 export function trend(scans: Scan[], days = 7, schoolId?: string) {
-  const ds = SERVICE_DAYS.slice(-days);
+  const allDates = [...new Set([...SERVICE_DAYS, ...scans.map((s) => s.date)])].sort();
+  const ds = allDates.slice(-days);
   return ds.map((d) => {
     const s = scans.filter(
       (x) => x.date === d && (!schoolId || x.schoolId === schoolId),
@@ -180,5 +181,11 @@ export function recap(
   return rows;
 }
 
-export const lastDays = (n: number) => SERVICE_DAYS.slice(-n);
+export const lastDays = (n: number, scans?: Scan[]) => {
+  if (scans && scans.length > 0) {
+    const dates = [...new Set([...SERVICE_DAYS, ...scans.map((s) => s.date)])].sort();
+    return dates.slice(-n);
+  }
+  return SERVICE_DAYS.slice(-n);
+};
 export { TODAY };

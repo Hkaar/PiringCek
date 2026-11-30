@@ -28,6 +28,7 @@ export type Dish = {
   kkal: number; // per 100 g
   protein: number; // g per 100 g
   base: number; // rata-rata % sisa (untuk data contoh)
+  isArchived?: boolean; // apakah diarsipkan / dinonaktifkan
 };
 
 export const DISHES: Dish[] = [
@@ -153,7 +154,28 @@ export const DISHES: Dish[] = [
     base: 19,
   },
 ];
-export const dish = (id: string) => DISHES.find((d) => d.id === id)!;
+export const dish = (id: string): Dish => {
+  const found = DISHES.find((d) => d.id === id);
+  if (found) return found;
+  return {
+    id,
+    name: id
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" "),
+    slot: "sayur",
+    gram: 80,
+    kkal: 50,
+    protein: 3,
+    base: 20,
+  };
+};
+
+export const registerDish = (d: Dish) => {
+  const idx = DISHES.findIndex((x) => x.id === d.id);
+  if (idx >= 0) DISHES[idx] = d;
+  else DISHES.push(d);
+};
 
 export type School = {
   id: string;
@@ -161,6 +183,7 @@ export type School = {
   level: string;
   recipients: number;
   bias: number;
+  sppgId?: string;
 };
 export const SCHOOLS: School[] = [
   {
@@ -169,6 +192,7 @@ export const SCHOOLS: School[] = [
     level: "SD",
     recipients: 412,
     bias: 4,
+    sppgId: "sppg-denpasar-barat-03",
   },
   {
     id: "sdn5-dauhpuri",
@@ -176,6 +200,7 @@ export const SCHOOLS: School[] = [
     level: "SD",
     recipients: 356,
     bias: 0,
+    sppgId: "sppg-denpasar-barat-03",
   },
   {
     id: "smpn3-denpasar",
@@ -183,6 +208,7 @@ export const SCHOOLS: School[] = [
     level: "SMP",
     recipients: 684,
     bias: -5,
+    sppgId: "sppg-denpasar-barat-03",
   },
 ];
 export const school = (id: string) => SCHOOLS.find((s) => s.id === id)!;
@@ -190,7 +216,7 @@ export const school = (id: string) => SCHOOLS.find((s) => s.id === id)!;
 export const SPPG = "SPPG Denpasar Barat 03";
 
 // ---------- Jadwal menu ----------
-const MENU_ROTATION: string[][] = [
+export const MENU_ROTATION: string[][] = [
   ["nasi-putih", "ayam-goreng", "tempe-orek", "sayur-sop", "pisang"],
   ["nasi-putih", "telur-rebus", "tahu-bacem", "tumis-kangkung", "semangka"],
   ["nasi-kuning", "tongkol-balado", "tempe-orek", "sayur-bening", "jeruk"],
@@ -218,20 +244,36 @@ export const SERVICE_DAYS: string[] = (() => {
 })();
 
 export const menuFor = (date: string): string[] => {
-  const i = SERVICE_DAYS.indexOf(date);
-  const idx = i < 0 ? 0 : i;
-  // hari ini selalu menu golden path (sayur sop)
-  if (date === TODAY) return MENU_ROTATION[0];
-  return MENU_ROTATION[(idx * 5 + 1) % MENU_ROTATION.length];
+  const d = new Date(date + "T08:00:00");
+  const dayOfWeek = d.getDay() === 0 ? 7 : d.getDay(); // 1=Senin ... 7=Minggu
+  return MENU_ROTATION[(dayOfWeek - 1) % MENU_ROTATION.length];
 };
 
 // ---------- Scan ----------
-export type ScanItem = { dishId: string; slot: Slot; pct: number };
+export type BoundingBox = {
+  ymin: number;
+  xmin: number;
+  ymax: number;
+  xmax: number;
+};
+export type ScanItem = {
+  dishId: string;
+  slot: Slot;
+  pct: number;
+  box?: BoundingBox;
+  // Deteksi & Verifikasi AI Vision
+  detected?: boolean;
+  matched?: boolean;
+  detectedFood?: string;
+  status?: "sesuai" | "berbeda" | "kosong" | "tidak_terdeteksi";
+  reason?: string;
+};
 export type Scan = {
   id: string;
   at: string; // ISO datetime
   date: string;
   schoolId: string;
+  sppgId?: string;
   items: ScanItem[];
   confidence: Confidence;
   corrected: boolean;

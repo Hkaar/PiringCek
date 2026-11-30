@@ -17,6 +17,7 @@ import {
 import { Logo, ThemeToggle } from "./ui";
 import { SPPG, TODAY, fmtDate } from "@/lib/data";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 
 const NAV = [
   { href: "/dasbor/", label: "Dasbor", icon: LayoutDashboard },
@@ -38,6 +39,7 @@ const MOBILE = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { error, ready, refresh, remote } = useStore();
+  const { user, signOut } = useAuth();
   const active = (href: string) =>
     path === href || path === href.slice(0, -1) || path.startsWith(href);
   const onScan = path.startsWith("/scan");
@@ -111,24 +113,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="grid h-9 w-9 place-items-center rounded-full bg-brand text-[13px] font-bold text-brand-ink"
               aria-hidden
             >
-              PD
+              {user?.avatarInitials || "PD"}
             </div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-[14px] font-semibold">
-                Petugas Demo
+                {user?.name || "Petugas Demo"}
               </div>
               <div className="truncate text-[12.5px] text-ink-3">
-                {remote ? "Data dari server" : "Mode demo, data contoh"}
+                {user?.roleLabel || (remote ? "Data dari server" : "Mode demo, data contoh")}
               </div>
             </div>
             <ThemeToggle />
           </div>
-          <Link
-            href="/masuk/"
+          <button
+            type="button"
+            onClick={() => void signOut()}
             className="btn btn-ghost w-full justify-start text-ink-2"
           >
             <LogOut className="h-[18px] w-[18px]" aria-hidden /> Keluar
-          </Link>
+          </button>
         </div>
       </aside>
 

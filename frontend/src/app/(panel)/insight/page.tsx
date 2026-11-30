@@ -26,20 +26,26 @@ export default function Insight() {
   const [period, setPeriod] = useState(6);
   const [sch, setSch] = useState("");
   const [tried, setTried] = useState<Record<string, boolean>>({});
+  const [dbSaran, setDbSaran] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!remote) return;
     fetch("/api/insight/saran")
       .then((res) => (res.ok ? res.json() : []))
-      .then((data: Array<{ komponen_menu_id: string; status: string }>) => {
+      .then((data: Array<{ komponen_menu_id: string; status: string; isi?: string }>) => {
         if (Array.isArray(data)) {
-          const map: Record<string, boolean> = {};
+          const mapTried: Record<string, boolean> = {};
+          const mapIsi: Record<string, string> = {};
           data.forEach((s) => {
             if (s.status === "dicoba" || s.status === "diterapkan") {
-              map[s.komponen_menu_id] = true;
+              mapTried[s.komponen_menu_id] = true;
+            }
+            if (s.isi) {
+              mapIsi[s.komponen_menu_id] = s.isi;
             }
           });
-          setTried(map);
+          setTried(mapTried);
+          setDbSaran(mapIsi);
         }
       })
       .catch(() => {});
@@ -56,14 +62,19 @@ export default function Insight() {
       });
     } catch {}
   };
-  const days = lastDays(period);
+
+  const days = useMemo(() => lastDays(period, scans), [period, scans]);
   const rows = useMemo(
     () => dishTable(scans, acceptance, days, sch || undefined),
-    [scans, acceptance, period, sch],
-  ); // eslint-disable-line
-  const recs = rows
-    .filter((r) => RECOMMENDATION[r.dishId] && r.pct > 25)
-    .slice(0, 3);
+    [scans, acceptance, days, sch],
+  );
+  const recs = useMemo(
+    () =>
+      rows
+        .filter((r) => (dbSaran[r.dishId] || RECOMMENDATION[r.dishId]) && r.pct > 25)
+        .slice(0, 3),
+    [rows, dbSaran],
+  );
   const txt = { low: "text-low", mid: "text-mid", high: "text-high" };
 
   return (
@@ -149,7 +160,7 @@ export default function Insight() {
                   <p
                     className={`${i === 0 ? "text-[16.5px] leading-relaxed" : "text-[14.5px]"} max-w-[64ch] text-ink-2`}
                   >
-                    {RECOMMENDATION[r.dishId]}
+                    {dbSaran[r.dishId] || RECOMMENDATION[r.dishId]}
                   </p>
                   <p className="num mt-2 text-[13px] text-ink-3">
                     Dasar: {fmt(r.trays)} ompreng, {fmt(r.kg, 1)} kg sisa, daya

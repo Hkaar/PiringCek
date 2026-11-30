@@ -33,11 +33,9 @@ const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const remote = dataSource.kind === "http";
-  // Demo mode renders the seed immediately, so only a backend starts empty.
-  const [scans, setScans] = useState<Scan[]>(remote ? [] : SEED_SCANS);
-  const [acceptance, setAcceptance] = useState<Acceptance[]>(
-    remote ? [] : SEED_ACCEPTANCE,
-  );
+  // Selalu mulai dengan array kosong agar sinkron dengan status data database terkini
+  const [scans, setScans] = useState<Scan[]>([]);
+  const [acceptance, setAcceptance] = useState<Acceptance[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -16,29 +16,19 @@ export async function GET() {
       .select("*")
       .order("dibuat_pada", { ascending: false });
 
-    if (error || !data || data.length === 0) {
-      // Fallback data saran bawaan
-      const fallback = Object.entries(RECOMMENDATION).map(([dishId, isi], idx) => ({
-        id: `saran-${idx + 1}`,
-        komponen_menu_id: dishId,
-        isi,
-        status: "baru",
-        dibuat_pada: new Date().toISOString(),
-      }));
-      return NextResponse.json(fallback);
+    if (error) {
+      console.warn("Gagal membaca saran_menu dari Supabase:", error.message);
+      return NextResponse.json([]);
+    }
+
+    if (!data || data.length === 0) {
+      return NextResponse.json([]);
     }
 
     return NextResponse.json(data);
   } catch (err) {
-    console.warn("Supabase not connected for saran_menu, returning fallback:", err);
-    const fallback = Object.entries(RECOMMENDATION).map(([dishId, isi], idx) => ({
-      id: `saran-${idx + 1}`,
-      komponen_menu_id: dishId,
-      isi,
-      status: "baru",
-      dibuat_pada: new Date().toISOString(),
-    }));
-    return NextResponse.json(fallback);
+    console.warn("Error pada GET /api/insight/saran:", err);
+    return NextResponse.json([]);
   }
 }
 

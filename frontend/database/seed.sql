@@ -8,6 +8,14 @@ INSERT INTO sppg (id, nama, kota, alamat)
 VALUES ('sppg-denpasar-barat-03', 'SPPG Denpasar Barat 03', 'Denpasar', 'Jl. Gunung Agung No. 12, Denpasar Barat')
 ON CONFLICT (id) DO NOTHING;
 
+-- 1.1 ADMIN SPPG (Akun Administrator Satuan Pelayanan)
+INSERT INTO admin_sppg (id, sppg_id, email, nama, peran, password_hash)
+VALUES 
+    ('admin-denbar03', 'sppg-denpasar-barat-03', 'admin.denbar03@sppg.go.id', 'Admin SPPG Denpasar Barat 03', 'admin_sppg', 'password123'),
+    ('gizi-denbar03', 'sppg-denpasar-barat-03', 'gizi@sppg.go.id', 'dr. Ni Made Ayu, M.Gizi', 'ahli_gizi', 'password123'),
+    ('petugas-denbar03', 'sppg-denpasar-barat-03', 'petugas@sppg.go.id', 'I Wayan Sugiarta', 'petugas_lapangan', 'password123')
+ON CONFLICT (id) DO NOTHING;
+
 -- 2. SEKOLAH
 INSERT INTO sekolah (id, sppg_id, nama, jenjang, jumlah_penerima, bias)
 VALUES

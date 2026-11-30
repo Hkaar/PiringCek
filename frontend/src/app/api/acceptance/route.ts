@@ -13,8 +13,13 @@ export async function GET() {
       .from("daya_terima")
       .select("tanggal, sekolah_id, komponen_menu_id, avg_skor, jumlah_jawaban");
 
-    if (error || !data || data.length === 0) {
-      return NextResponse.json(SEED_ACCEPTANCE);
+    if (error) {
+      console.warn("Gagal membaca daya_terima dari Supabase:", error.message);
+      return NextResponse.json<Acceptance[]>([]);
+    }
+
+    if (!data || data.length === 0) {
+      return NextResponse.json<Acceptance[]>([]);
     }
 
     const rows: Acceptance[] = data.map((d) => ({
@@ -27,8 +32,8 @@ export async function GET() {
 
     return NextResponse.json(rows);
   } catch (err) {
-    console.warn("Koneksi Supabase belum diset. Menggunakan SEED_ACCEPTANCE:", err);
-    return NextResponse.json(SEED_ACCEPTANCE);
+    console.warn("Gagal membaca daya_terima dari Supabase:", err);
+    return NextResponse.json<Acceptance[]>([]);
   }
 }
 

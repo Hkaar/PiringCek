@@ -377,13 +377,14 @@ export function Tray({
 
       {photo ? (
         <g clipPath={`url(#clip-${uid})`}>
+          <rect x="4" y="4" width="412" height="272" fill="#141a16" />
           <image
             href={photo}
-            x="0"
-            y="0"
-            width="420"
-            height="280"
-            preserveAspectRatio="xMidYMid slice"
+            x="4"
+            y="4"
+            width="412"
+            height="272"
+            preserveAspectRatio="xMidYMid meet"
           />
         </g>
       ) : (
@@ -455,7 +456,15 @@ export function Tray({
 
       {overlay &&
         items.map((it) => {
-          const w = WELLS[it.slot];
+          // B1: Gunakan kotak sekat dinamis jika dideteksi oleh AI Vision, atau jatuh ke koordinat baku
+          const w = it.box
+            ? {
+                x: Math.round((it.box.xmin / 1000) * 412 + 4),
+                y: Math.round((it.box.ymin / 1000) * 272 + 4),
+                w: Math.max(48, Math.round(((it.box.xmax - it.box.xmin) / 1000) * 412)),
+                h: Math.max(44, Math.round(((it.box.ymax - it.box.ymin) / 1000) * 272)),
+              }
+            : WELLS[it.slot];
           const lv = levelOf(it.pct);
           const text = `${it.pct}%`;
           const lw = labels ? 16 + text.length * 9.4 : 0;

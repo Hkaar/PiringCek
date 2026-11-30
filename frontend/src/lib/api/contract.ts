@@ -14,7 +14,14 @@ export type AnalyzeRequest = {
   menu: string[];
 };
 
-export type AnalyzeResult = { items: ScanItem[]; confidence: Confidence };
+export type AnalyzeResult = {
+  items: ScanItem[];
+  confidence: Confidence;
+  isOmpreng?: boolean;
+  trayDetected?: boolean;
+  warning?: string;
+  notes?: string;
+};
 
 /**
  * Seam between the UI and wherever data lives. The UI only talks to this

@@ -3,30 +3,60 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Play } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  LogIn,
+  Play,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
 import { Logo, ThemeToggle } from "@/components/ui";
-import { Tray } from "@/components/Tray";
+import { PRESET_ACCOUNTS, useAuth } from "@/lib/auth";
 
 export default function Masuk() {
   const router = useRouter();
+  const { signIn, signInAsDemo } = useAuth();
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [emailErr, setEmailErr] = useState<string | null>(null);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !pw)
+    if (!email || !pw) {
       return setErr("Isi email dan kata sandi terlebih dahulu.");
+    }
     setBusy(true);
-    setTimeout(() => {
-      setBusy(false);
-      setErr(
-        "Masuk dengan akun belum tersedia pada pratinjau ini. Tekan “Masuk sebagai demo” untuk mencoba.",
-      );
-    }, 700);
+    setErr(null);
+    setSuccessMsg(null);
+
+    const res = await signIn(email, pw);
+    setBusy(false);
+
+    if (res.success) {
+      setSuccessMsg("Autentikasi berhasil! Mengalihkan ke Ruang Kerja…");
+      setTimeout(() => {
+        router.push("/dasbor/");
+      }, 750);
+    } else {
+      setErr(res.error || "Gagal masuk. Periksa kembali email dan kata sandi.");
+    }
+  };
+
+  const fillAccount = (accountEmail: string) => {
+    setEmail(accountEmail);
+    setPw(accountEmail.includes("admin") ? "password123" : "sppg2026");
+    setErr(null);
+    setEmailErr(null);
   };
 
   return (
@@ -38,48 +68,63 @@ export default function Masuk() {
           </Link>
           <ThemeToggle />
         </div>
-        <main className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
+        <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-8">
           <h1 className="text-[30px] font-extrabold leading-tight">
             Masuk ke PiringCek
           </h1>
           <p className="mt-2 text-[15px] text-ink-2">
-            Untuk petugas dan ahli gizi SPPG.
+            Sistem Informasi Sisa Makanan SPPG Makan Bergizi Gratis.
           </p>
 
           <button
-            onClick={() => router.push("/dasbor/")}
-            className="btn btn-accent mt-7 h-14 w-full text-[16px]"
+            onClick={() => {
+              signInAsDemo("petugas");
+              router.push("/dasbor/");
+            }}
+            className="btn btn-accent mt-6 h-13 w-full text-[15.5px]"
           >
             <Play className="h-[18px] w-[18px] fill-current" aria-hidden />{" "}
-            Masuk sebagai demo
+            Masuk Cepat (Mode Demo Instan)
           </button>
-          <p className="mt-2 text-center text-[13px] text-ink-3">
-            Tanpa akun. Memakai data contoh SPPG Denpasar Barat 03.
+          <p className="mt-2 text-center text-[12.5px] text-ink-3">
+            Langsung masuk menggunakan data contoh SPPG Denpasar Barat 03.
           </p>
 
-          <div className="my-7 flex items-center gap-3 text-[13px] text-ink-3">
-            <span className="h-px flex-1 bg-line" /> akun produksi (belum
-            tersedia) <span className="h-px flex-1 bg-line" />
+          <div className="my-6 flex items-center gap-3 text-[12.5px] font-semibold text-ink-3">
+            <span className="h-px flex-1 bg-line" /> ATAU MASUK DENGAN AKUN{" "}
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           <form onSubmit={submit} noValidate className="space-y-4">
             {err && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-md bg-high-soft px-3.5 py-3 text-[14px] font-medium text-high"
+                className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-high-soft px-3.5 py-3 text-[14px] font-semibold text-high animate-in fade-in slide-in-from-top-1"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                {err}
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
+                <span>{err}</span>
               </div>
             )}
+
+            {successMsg && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 text-[14px] font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in slide-in-from-top-1"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
             <div>
               <label htmlFor="email" className="label">
-                Email
+                Email Petugas / Ahli Gizi
               </label>
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
+                disabled={busy || !!successMsg}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -89,7 +134,7 @@ export default function Masuk() {
                 onBlur={() =>
                   setEmailErr(
                     email && !/^\S+@\S+\.\S+$/.test(email)
-                      ? "Tulis email lengkap, contoh nama@sppg.go.id."
+                      ? "Tulis email lengkap, contoh gizi@sppg.go.id."
                       : null,
                   )
                 }
@@ -109,25 +154,28 @@ export default function Masuk() {
             </div>
             <div>
               <label htmlFor="pw" className="label">
-                Kata sandi
+                Kata Sandi
               </label>
               <div className="relative mt-1.5">
                 <input
                   id="pw"
                   type={show ? "text" : "password"}
                   autoComplete="current-password"
+                  disabled={busy || !!successMsg}
                   value={pw}
                   onChange={(e) => {
                     setPw(e.target.value);
                     setErr(null);
                   }}
                   className="field pr-12"
+                  placeholder="Kata sandi akun"
                   aria-invalid={!!err}
                 />
                 <button
                   type="button"
                   onClick={() => setShow((s) => !s)}
-                  className="absolute right-0 top-0 grid h-11 w-11 place-items-center text-ink-3 hover:text-ink"
+                  disabled={busy || !!successMsg}
+                  className="absolute right-0 top-0 grid h-11 w-11 place-items-center text-ink-3 hover:text-ink disabled:opacity-50"
                   aria-label={
                     show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
                   }
@@ -142,12 +190,60 @@ export default function Masuk() {
             </div>
             <button
               type="submit"
-              disabled={busy}
-              className="btn btn-outline w-full"
+              disabled={busy || !!successMsg}
+              className={`btn btn-primary h-12 w-full text-[15px] font-bold transition-all ${
+                busy ? "opacity-90 cursor-wait" : ""
+              } ${successMsg ? "bg-emerald-600 hover:bg-emerald-600 text-white" : ""}`}
             >
-              {busy ? "Memeriksa…" : "Masuk"}
+              {busy ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+                  <span>Memverifikasi akun…</span>
+                </>
+              ) : successMsg ? (
+                <>
+                  <Check className="h-4 w-4 shrink-0" aria-hidden />
+                  <span>Berhasil Masuk!</span>
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                  <span>Masuk ke Ruang Kerja</span>
+                </>
+              )}
             </button>
           </form>
+
+          {/* Akun demo siap pakai */}
+          <div className="mt-6 rounded-lg border border-line bg-sunken/60 p-3.5">
+            <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+              <ShieldCheck className="h-4 w-4 text-brand" aria-hidden /> Akun
+              Resmi SPPG untuk Pengujian:
+            </div>
+            <div className="mt-2.5 space-y-1.5">
+              {PRESET_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => fillAccount(acc.email)}
+                  className="flex w-full items-center justify-between rounded-md border border-line/70 bg-panel px-3 py-2 text-left text-[13px] hover:border-brand hover:bg-brand-soft/40 transition-colors"
+                >
+                  <div>
+                    <div className="font-semibold text-ink">{acc.name}</div>
+                    <div className="text-[12px] text-ink-3">
+                      {acc.email} • {acc.roleLabel}
+                    </div>
+                  </div>
+                  <span className="text-[12px] font-semibold text-brand">
+                    Pilih
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[11.5px] text-ink-3">
+              Kata sandi uji coba: <code className="font-mono">sppg2026</code>
+            </p>
+          </div>
         </main>
         <Link
           href="/"

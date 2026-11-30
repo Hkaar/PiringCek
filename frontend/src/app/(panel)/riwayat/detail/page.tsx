@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Loader2 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { fmtDate, fmtTime, school } from "@/lib/data";
+import { fmtDate, fmtTime, school, type Scan } from "@/lib/data";
 import { ResultView } from "@/components/ResultView";
 
 export default function Page() {
@@ -19,7 +19,23 @@ export default function Page() {
 function Detail() {
   const id = useSearchParams().get("id");
   const { scans, ready } = useStore();
-  const s = scans.find((x) => x.id === id);
+  const [remoteScan, setRemoteScan] = useState<Scan | null>(null);
+  const [loadingRemote, setLoadingRemote] = useState(false);
+
+  const s = scans.find((x) => x.id === id) || remoteScan;
+
+  useEffect(() => {
+    if (id && !scans.find((x) => x.id === id)) {
+      setLoadingRemote(true);
+      fetch(`/api/scans?id=${encodeURIComponent(id)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && data.id) setRemoteScan(data);
+        })
+        .catch((err) => console.warn("Gagal mengambil scan dari server:", err))
+        .finally(() => setLoadingRemote(false));
+    }
+  }, [id, scans]);
 
   return (
     <>
@@ -29,7 +45,12 @@ function Detail() {
       >
         <ChevronLeft className="h-4 w-4" aria-hidden /> Riwayat
       </Link>
-      {!s ? (
+      {loadingRemote && !s ? (
+        <div className="panel mt-3 flex items-center justify-center py-16 gap-2 text-ink-3">
+          <Loader2 className="h-5 w-5 animate-spin text-brand" />
+          <span className="text-[14px] font-medium">Memuat data scan dari database…</span>
+        </div>
+      ) : !s ? (
         ready && (
           <div className="panel mt-3 px-6 py-12 text-center">
             <p className="text-lg font-bold">Scan tidak ditemukan</p>

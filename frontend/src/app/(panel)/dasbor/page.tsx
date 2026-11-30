@@ -27,21 +27,50 @@ import { LevelBadge, PageHead } from "@/components/ui";
 
 export default function Dasbor() {
   const { scans, acceptance } = useStore();
+
+  // Tanggal riil hari ini (format YYYY-MM-DD lokal)
+  const realToday = useMemo(() => new Date().toLocaleDateString("sv-SE"), []);
+
+  // Tentukan tanggal aktif dasbor:
+  // Jika ada data scan pada tanggal hari ini (realToday), gunakan realToday.
+  // Jika tidak, gunakan tanggal scan terbaru yang ada di database.
+  // Jika belum ada data sama sekali, gunakan TODAY (demo).
+  const activeDate = useMemo(() => {
+    if (scans.some((s) => s.date === realToday)) {
+      return realToday;
+    }
+    if (scans.length > 0) {
+      const dates = [...new Set(scans.map((s) => s.date))].sort();
+      return dates[dates.length - 1];
+    }
+    return TODAY;
+  }, [scans, realToday]);
+
+  // Cari tanggal sebelum activeDate untuk komparasi delta KPI
+  const prevDate = useMemo(() => {
+    const allDates = [...new Set([...SERVICE_DAYS, ...scans.map((s) => s.date)])].sort();
+    const idx = allDates.indexOf(activeDate);
+    if (idx > 0) {
+      return allDates[idx - 1];
+    }
+    return SERVICE_DAYS[SERVICE_DAYS.length - 2];
+  }, [scans, activeDate]);
+
   const today = useMemo(
-    () => dayStats(scans, acceptance, TODAY),
-    [scans, acceptance],
+    () => dayStats(scans, acceptance, activeDate),
+    [scans, acceptance, activeDate],
   );
   const yesterday = useMemo(
-    () => dayStats(scans, acceptance, SERVICE_DAYS[SERVICE_DAYS.length - 2]),
-    [scans, acceptance],
+    () => dayStats(scans, acceptance, prevDate),
+    [scans, acceptance, prevDate],
   );
-  const slots = useMemo(() => slotBreakdown(scans, TODAY), [scans]);
+  const slots = useMemo(() => slotBreakdown(scans, activeDate), [scans, activeDate]);
   const tr = useMemo(() => trend(scans, 7), [scans]);
   const worst = useMemo(
-    () => dishTable(scans, acceptance, lastDays(6)).slice(0, 3),
+    () => dishTable(scans, acceptance, lastDays(6, scans)).slice(0, 3),
     [scans, acceptance],
   );
-  const menu = menuFor(TODAY);
+  const menu = menuFor(activeDate);
   const top = [...slots].sort((a, b) => b.pct - a.pct)[0];
 
   const kpis = [
@@ -85,8 +114,8 @@ export default function Dasbor() {
   return (
     <>
       <PageHead
-        title="Ringkasan hari ini"
-        desc={`${fmtDate(TODAY, { weekday: "long", day: "numeric", month: "long" })}. Menu: ${menu.map((m) => dish(m).name).join(", ")}.`}
+        title={activeDate === realToday ? "Ringkasan hari ini" : `Ringkasan layanan (${fmtDate(activeDate, { day: "numeric", month: "short" })})`}
+        desc={`${fmtDate(activeDate, { weekday: "long", day: "numeric", month: "long" })}. Menu: ${menu.map((m) => dish(m).name).join(", ")}.`}
       >
         <Link href="/scan/" className="btn btn-primary hidden md:inline-flex">
           <Camera className="h-[18px] w-[18px]" aria-hidden /> Scan ompreng
@@ -290,10 +319,12 @@ export default function Dasbor() {
             </section>
 
             <section className="panel p-5">
-              <h2 className="text-[17px] font-bold">Per sekolah hari ini</h2>
+              <h2 className="text-[17px] font-bold">
+                Per sekolah {activeDate === realToday ? "hari ini" : `(${fmtDate(activeDate, { day: "numeric", month: "short" })})`}
+              </h2>
               <ul className="mt-3 divide-y divide-line">
                 {SCHOOLS.map((s) => {
-                  const st = dayStats(scans, acceptance, TODAY, s.id);
+                  const st = dayStats(scans, acceptance, activeDate, s.id);
                   return (
                     <li key={s.id}>
                       <Link
