@@ -40,9 +40,8 @@ export function Hero() {
             </span>
           </motion.h1>
           <motion.p variants={rise}>
-            Lihat apa yang tersisa di ompreng dan perbaiki menu berikutnya,
-            supaya lebih banyak gizi benar-benar sampai ke anak. Prototipe
-            simulasi, mulai dari satu foto ompreng.
+            Lihat apa yang tersisa di ompreng, lalu perbaiki menu berikutnya
+            agar gizi benar-benar sampai ke anak.
           </motion.p>
           <motion.div className="hero-actions" variants={rise}>
             <Link href="/masuk/" className="btn btn-primary btn-lg">
@@ -56,8 +55,8 @@ export function Hero() {
             </a>
           </motion.div>
           <motion.div className="hero-reassurance" variants={rise}>
-            <Check size={15} /> Tanpa akun <span aria-hidden>·</span> Demo
-            terbuka <span aria-hidden>·</span> Untuk dapur MBG
+            <Check size={15} /> Tanpa akun <span aria-hidden>·</span> Data
+            contoh
           </motion.div>
         </motion.div>
         <motion.div
@@ -90,7 +89,7 @@ export function Hero() {
           </figure>
           <div className="photo-bottom">
             <ScanLine size={18} />
-            <span>Satu foto untuk satu ompreng.</span>
+            <span>Satu foto, satu ompreng.</span>
             <span className="photo-count" aria-hidden>
               01 / MBG
             </span>
@@ -107,7 +106,7 @@ export function Hero() {
               </span>
               <div>
                 <strong>Kenali sisa per komponen</strong>
-                <small>Simulasi hasil · angka contoh</small>
+                <small>Angka contoh</small>
               </div>
               <span className="demo-tag">DEMO</span>
             </div>

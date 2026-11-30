@@ -102,12 +102,9 @@ export function Problem() {
           <span>Apakah sudah disukai?</span>
         </h2>
         <p>
-          Ompreng yang kembali membawa jawaban. Sayur yang belum disentuh,
-          nasi yang tersisa, lauk yang selalu habis.
-        </p>
-        <p>
-          PiringCek membantu petugas mencatat pola itu, sehingga ahli gizi bisa
-          menilai menu berdasarkan data, bukan perkiraan.
+          Ompreng yang kembali membawa jawaban: sayur tak tersentuh, nasi
+          tersisa, lauk yang selalu habis. PiringCek mencatat pola itu agar
+          ahli gizi menilai menu dari data, bukan perkiraan.
         </p>
         <div className="story-point">
           <span>
@@ -116,8 +113,8 @@ export function Problem() {
           <div>
             <h3>Dari sisa menjadi masukan</h3>
             <p>
-              Lihat komponen yang paling banyak tersisa, lalu cocokkan dengan
-              daya terima siswa.
+              Bandingkan komponen yang paling banyak tersisa dengan daya terima
+              siswa.
             </p>
           </div>
         </div>
@@ -128,7 +125,7 @@ export function Problem() {
           <div>
             <h3>Catat sekali, baca bersama</h3>
             <p>
-              Hasil scan masuk ke riwayat dan rekap per kategori pangan.
+              Hasil scan langsung masuk ke riwayat dan rekap.
             </p>
           </div>
         </div>
@@ -150,11 +147,7 @@ export function HowItWorks() {
             <br />
             dari ompreng ke rekap.
           </h2>
-          <p>
-            Alur sederhana untuk kesibukan di dapur.
-            <br />
-            Foto, periksa, lalu simpan.
-          </p>
+          <p>Dibuat untuk dapur yang sibuk.</p>
         </motion.div>
         <motion.ol className="workflow-grid" {...groupOnView(0.15)}>
           <motion.li variants={rise}>
@@ -173,8 +166,8 @@ export function HowItWorks() {
               <h3>Foto ompreng</h3>
             </div>
             <p>
-              Pakai kamera HP atau unggah foto. Pilih sekolah, lalu pastikan
-              seluruh ompreng masuk bingkai.
+              Pilih sekolah, lalu foto seluruh ompreng dari atas atau unggah
+              gambar.
             </p>
           </motion.li>
           <motion.li variants={rise}>
@@ -210,8 +203,7 @@ export function HowItWorks() {
               <h3>Periksa setiap sekat</h3>
             </div>
             <p>
-              Cek estimasi sisa, gram, dan gizi. Kalau ada yang meleset,
-              koreksi dulu sebelum disimpan.
+              Cek estimasi sisa dan gizi, koreksi bila meleset, lalu simpan.
             </p>
           </motion.li>
           <motion.li variants={rise}>
@@ -243,14 +235,13 @@ export function HowItWorks() {
               <h3>Baca pola, unduh rekap</h3>
             </div>
             <p>
-              Pantau tren sisa dan menu yang perlu dievaluasi, lalu unduh
-              rekapnya untuk pencatatan dapur.
+              Pantau tren, temukan menu yang perlu dievaluasi, lalu unduh
+              rekap.
             </p>
           </motion.li>
         </motion.ol>
         <motion.p className="workflow-note" {...revealOnView(0.1, 12)}>
-          Pratinjau ini memakai simulasi analisis dan data contoh. Hasilnya
-          bukan pengukuran AI atas foto.
+          Pratinjau dengan data contoh; analisis foto masih simulasi.
         </motion.p>
       </div>
     </section>
@@ -273,11 +264,10 @@ export function Regulation() {
           Evaluasi lebih terarah.
         </h2>
         <p>
-          Rekap mengelompokkan berat sisa dalam kilogram, keterangan menu, dan
-          daya terima siswa, mengikuti kebutuhan pendataan Pasal 6 Peraturan
-          BGN No. 1/2026.
+          Rekap berat sisa (kg), menu, dan daya terima siswa sesuai kebutuhan
+          pendataan Pasal 6 Peraturan BGN No. 1/2026.
         </p>
-        <small>Rekap data pendukung, bukan format laporan resmi BGN.</small>
+        <small>Data pendukung, bukan format laporan resmi BGN.</small>
       </div>
       <Link className="btn btn-outline" href="/rekap/">
         Lihat contoh rekap <ArrowUpRight size={18} />
@@ -305,21 +295,21 @@ export function Users() {
           {
             Icon: Smartphone,
             title: "Petugas pencatat",
-            desc: "Foto dan catat ompreng yang kembali, langsung dari HP.",
+            desc: "Foto ompreng yang kembali, langsung dari HP.",
             link: "/scan/",
             label: "Coba scan",
           },
           {
             Icon: Laptop,
             title: "Ahli gizi dan kepala SPPG",
-            desc: "Tinjau tren, evaluasi menu, dan siapkan rekap sisa pangan.",
+            desc: "Tinjau tren, evaluasi menu, dan siapkan rekap.",
             link: "/insight/",
             label: "Lihat analisis",
           },
           {
             Icon: QrCode,
             title: "Siswa & pendamping",
-            desc: "Beri tahu rasa makan siang hari ini lewat formulir singkat.",
+            desc: "Nilai makan siang hari ini lewat formulir singkat.",
             link: "/daya-terima/",
             label: "Buka formulir",
           },
@@ -351,13 +341,9 @@ export function ClosingCta() {
           <br />
           bisa lebih berarti.
         </h2>
-        <p>
-          Mulai kenali sisa pangan di dapur Anda.
-          <br />
-          Jelajahi alur PiringCek tanpa membuat akun.
-        </p>
+        <p>Jelajahi PiringCek tanpa membuat akun.</p>
         <Link href="/masuk/" className="btn btn-lg">
-          Mulai demo sekarang <ArrowUpRight size={20} />
+          Mulai demo <ArrowUpRight size={20} />
         </Link>
       </div>
       <img
