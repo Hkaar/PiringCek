@@ -128,7 +128,7 @@ export default function Dasbor() {
       />
 
       {today.count > 0 && (
-        <section className="dashboard-welcome">
+        <section className="dashboard-welcome on-forest">
           <div>
             <h2>
               Kenali sisa hari ini.

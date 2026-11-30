@@ -1102,8 +1102,8 @@ h2 {
   grid-template-columns: 1fr 32%;
   overflow: hidden;
   border-radius: 14px;
-  background: rgb(var(--brand));
-  color: rgb(var(--brand-ink));
+  background: rgb(var(--forest));
+  color: #fff;
   margin-bottom: 26px;
 }
 .dashboard-welcome > div {
@@ -1128,10 +1128,6 @@ h2 {
 }
 .dashboard-welcome .btn:hover {
   background: rgb(var(--sunken));
-}
-.dashboard-welcome :focus-visible {
-  /* surface is --brand (forest in light, mint in dark): brand-ink contrasts with both */
-  outline-color: rgb(var(--brand-ink));
 }
 .dashboard-welcome img {
   width: 100%;
