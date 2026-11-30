@@ -45,6 +45,12 @@ async function visit(page, route) {
 }
 
 async function audit(page, theme, label) {
+  const isDark = await page.evaluate(() =>
+    document.documentElement.classList.contains("dark"),
+  );
+  if (isDark !== (theme === "dark")) {
+    throw new Error(`${label}: tema ${theme} tidak aktif (kelas dark = ${isDark})`);
+  }
   const result = await new AxeBuilder({ page })
     .withTags(TAGS)
     .exclude("nextjs-portal")
