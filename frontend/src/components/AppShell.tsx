@@ -15,7 +15,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { Logo, ThemeToggle } from "./ui";
-import { SPPG, TODAY, fmtDate } from "@/lib/data";
+import { SPPG } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 
