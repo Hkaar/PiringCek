@@ -13,9 +13,10 @@ import {
   Loader2,
   LogIn,
   Play,
+  ShieldCheck,
 } from "lucide-react";
 import { Logo, ThemeToggle } from "@/components/ui";
-import { useAuth } from "@/lib/auth";
+import { PRESET_ACCOUNTS, useAuth } from "@/lib/auth";
 
 export default function Masuk() {
   const router = useRouter();
@@ -30,6 +31,16 @@ export default function Masuk() {
   const [pwErr, setPwErr] = useState<string | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const pwRef = useRef<HTMLInputElement>(null);
+  const [preset, setPreset] = useState<string | null>(null);
+
+  const fillAccount = (accountEmail: string) => {
+    setEmail(accountEmail);
+    setPw(accountEmail.includes("admin") ? "password123" : "sppg2026");
+    setPreset(accountEmail);
+    setErr(null);
+    setEmailErr(null);
+    setPwErr(null);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -223,6 +234,54 @@ export default function Masuk() {
               )}
             </button>
           </form>
+
+          {/* Akun demo siap pakai */}
+          <section
+            aria-labelledby="akun-demo"
+            className="mt-6 rounded-lg border border-line bg-sunken/60 p-3.5"
+          >
+            <h2
+              id="akun-demo"
+              className="flex items-center gap-1.5 text-[13px] font-bold tracking-normal text-ink"
+            >
+              <ShieldCheck className="h-4 w-4 text-brand" /> Akun demo untuk
+              pengujian
+            </h2>
+            <ul className="mt-2.5 space-y-1.5">
+              {PRESET_ACCOUNTS.map((acc) => (
+                <li key={acc.email}>
+                  <button
+                    type="button"
+                    onClick={() => fillAccount(acc.email)}
+                    aria-pressed={preset === acc.email}
+                    className={`flex min-h-[44px] w-full items-center justify-between rounded-md border px-3 py-2 text-left text-[13px] transition-colors hover:border-brand hover:bg-brand-soft/40 ${
+                      preset === acc.email
+                        ? "border-brand bg-brand-soft/40"
+                        : "border-line bg-panel"
+                    }`}
+                  >
+                    <span>
+                      <span className="block font-semibold text-ink">
+                        {acc.name}
+                      </span>
+                      <span className="block text-[12px] text-ink-3">
+                        {acc.email} · {acc.roleLabel}
+                      </span>
+                    </span>
+                    <span className="text-[12px] font-semibold text-brand">
+                      {preset === acc.email ? "Terisi" : "Pilih"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[12px] text-ink-3">
+              Kata sandi uji coba:{" "}
+              <code className="font-mono">
+                {preset?.includes("admin") ? "password123" : "sppg2026"}
+              </code>
+            </p>
+          </section>
         </main>
         <Link
           href="/"
