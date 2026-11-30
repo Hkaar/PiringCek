@@ -43,12 +43,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const active = (href: string) =>
     path === href || path === href.slice(0, -1) || path.startsWith(href);
   const onScan = path.startsWith("/scan");
+  const current = NAV.find((n) => active(n.href));
   useEffect(() => {
     document.title = `${NAV.find((n) => path.startsWith(n.href.slice(0, -1)))?.label || "PiringCek"} · PiringCek`;
   }, [path]);
 
   return (
-    <div className="app-shell min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
+    <div className="app-shell min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       <a
         href="#konten"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-panel focus:px-4 focus:py-2"
@@ -57,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Sidebar desktop */}
-      <aside className="no-print sticky top-0 hidden h-dvh flex-col border-r border-line bg-panel px-4 py-5 lg:flex">
+      <div className="no-print sticky top-0 hidden h-dvh flex-col border-r border-line bg-panel px-4 py-6 lg:flex">
         <Link
           href="/"
           className="rounded-md px-2 py-1"
@@ -69,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="text-[13px] font-bold text-ink">
             {user?.sppgName || SPPG}
           </div>
-          <div className="text-[12.5px] text-ink-3">
+          <div className="text-[13px] text-ink-3">
             {new Date().toLocaleDateString("id-ID", {
               weekday: "long",
               day: "numeric",
@@ -78,7 +79,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </div>
         </div>
-        <nav className="mt-5 flex flex-col gap-0.5" aria-label="Navigasi utama">
+        <p
+          id="nav-utama"
+          className="mt-6 px-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3"
+        >
+          Menu utama
+        </p>
+        <nav className="mt-2 flex flex-col gap-1" aria-labelledby="nav-utama">
           {NAV.map(({ href, label, icon: Icon }) => {
             const on = active(href);
             return (
@@ -86,16 +93,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={on ? "page" : undefined}
-                className={`group relative flex min-h-[44px] items-center gap-3 rounded-md px-3 text-[14.5px] font-semibold transition-colors ${
+                className={`group relative flex min-h-[44px] items-center gap-3 rounded-md px-3 text-[15px] font-semibold transition-colors ${
                   on
-                    ? "bg-brand-soft text-brand"
+                    ? "bg-brand text-brand-ink shadow-sm"
                     : "text-ink-2 hover:bg-sunken hover:text-ink"
                 }`}
               >
                 <Icon
                   className="h-[19px] w-[19px]"
                   strokeWidth={on ? 2.4 : 2}
-                  aria-hidden
                 />
                 {label}
               </Link>
@@ -103,14 +109,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
           <Link
             href="/daya-terima/"
-            className="mt-3 flex min-h-[44px] items-center gap-3 rounded-md border border-dashed border-line px-3 text-[14.5px] font-semibold text-ink-2 hover:border-ink-3/60 hover:text-ink"
+            className="mt-3 flex min-h-[44px] items-center gap-3 rounded-md border border-dashed border-line-strong px-3 text-[15px] font-semibold text-ink-2 hover:border-ink-3/60 hover:text-ink"
           >
-            <QrCode className="h-[19px] w-[19px]" aria-hidden />
+            <QrCode className="h-[19px] w-[19px]" />
             Formulir daya terima
           </Link>
         </nav>
         <div className="mt-auto space-y-3">
-          <div className="flex items-center gap-3 rounded-md px-2 py-2">
+          <div className="flex items-center gap-3 rounded-md border border-line p-3">
             <div
               className="grid h-9 w-9 place-items-center rounded-full bg-brand text-[13px] font-bold text-brand-ink"
               aria-hidden
@@ -121,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="truncate text-[14px] font-semibold">
                 {user?.name || "Petugas Demo"}
               </div>
-              <div className="truncate text-[12.5px] text-ink-3">
+              <div className="truncate text-[13px] text-ink-3">
                 {user?.roleLabel || (remote ? "Data dari server" : "Mode demo, data contoh")}
               </div>
             </div>
@@ -132,34 +138,54 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => void signOut()}
             className="btn btn-ghost w-full justify-start text-ink-2"
           >
-            <LogOut className="h-[18px] w-[18px]" aria-hidden /> Keluar
+            <LogOut className="h-[18px] w-[18px]" /> Keluar
           </button>
         </div>
-      </aside>
+      </div>
 
       <div className="min-w-0">
-        <div className="app-topbar">
-          <span>
-            <LayoutDashboard size={15} /> Ruang kerja dapur{" "}
-            <span aria-hidden> / </span>{" "}
-            {NAV.find((n) => active(n.href))?.label || "PiringCek"}
-          </span>
-          <span>
-            {remote ? (
-              <b>Data dari server</b>
-            ) : (
-              <>
-                <b>Mode demo</b> Data tersimpan di perangkat ini
-              </>
-            )}
-          </span>
-        </div>
+        <header className="no-print sticky top-0 z-30 hidden h-16 items-center justify-between border-b border-line bg-panel/95 px-8 backdrop-blur lg:flex">
+          <nav aria-label="Lokasi halaman">
+            <ol className="flex items-center gap-2 text-[14px] text-ink-2">
+              <li>Ruang kerja dapur</li>
+              <li aria-hidden>/</li>
+              <li
+                aria-current="page"
+                className="flex items-center gap-1.5 font-semibold text-ink"
+              >
+                {current && <current.icon size={15} />}
+                {current?.label || "PiringCek"}
+              </li>
+            </ol>
+          </nav>
+          <div className="flex items-center gap-3">
+            <span className="badge bg-brand-soft text-brand">
+              {remote ? "Data dari server" : "Mode demo · data di perangkat ini"}
+            </span>
+            <div
+              className="grid h-9 w-9 place-items-center rounded-full bg-brand text-[13px] font-bold text-brand-ink"
+              aria-hidden
+            >
+              {user?.avatarInitials || "PD"}
+            </div>
+            <span className="text-[14px] font-semibold">
+              {user?.name || "Petugas Demo"}
+            </span>
+          </div>
+        </header>
         {/* Header mobile */}
         <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/90 px-4 backdrop-blur lg:hidden">
           <Link href="/dasbor/" aria-label="Dasbor PiringCek">
             <Logo />
           </Link>
           <div className="flex items-center gap-1">
+            <Link
+              href="/daya-terima/"
+              aria-label="Formulir daya terima"
+              className="btn btn-ghost h-11 w-11 px-0"
+            >
+              <QrCode className="h-5 w-5" />
+            </Link>
             <Link
               href="/menu/"
               className="btn btn-ghost h-11 w-11 px-0"
@@ -173,7 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main
           id="konten"
-          className="mx-auto w-full max-w-[1180px] px-4 pb-32 pt-6 md:px-8 lg:pb-14 lg:pt-9"
+          className="mx-auto w-full max-w-[1180px] px-4 pb-36 pt-6 md:px-8 lg:pb-14 lg:pt-9"
         >
           {error && (
             <div
@@ -183,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="flex-1">{error}</span>
               <button
                 type="button"
-                className="btn btn-ghost min-h-[40px] px-3"
+                className="btn btn-ghost min-h-[44px] px-3"
                 onClick={() => void refresh()}
               >
                 Coba lagi
@@ -202,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Navigasi bawah mobile */}
       <nav
-        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="no-print fixed inset-x-3 bottom-3 z-40 mb-[env(safe-area-inset-bottom)] rounded-[20px] border border-line bg-panel/95 shadow-float backdrop-blur lg:hidden"
         aria-label="Navigasi utama"
       >
         <ul className="mx-auto grid max-w-md grid-cols-5 items-end px-2">
@@ -212,16 +238,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href={n.href}
                   aria-current={active(n.href) ? "page" : undefined}
-                  className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11.5px] font-semibold ${
+                  className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[12px] font-semibold ${
                     active(n.href) ? "text-brand" : "text-ink-3"
                   }`}
                 >
                   <n.icon
                     className="h-[21px] w-[21px]"
                     strokeWidth={active(n.href) ? 2.4 : 2}
-                    aria-hidden
                   />
                   {n.label}
+                  {active(n.href) && (
+                    <span className="h-1 w-1 rounded-full bg-brand" aria-hidden />
+                  )}
                 </Link>
               </li>
             ) : (
@@ -230,10 +258,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href="/scan/"
                   aria-label="Scan ompreng"
                   aria-current={onScan ? "page" : undefined}
-                  className="-mt-7 flex h-[64px] w-[64px] flex-col items-center justify-center rounded-[20px] bg-accent text-accent-ink shadow-float ring-4 ring-bg transition-transform active:scale-95"
+                  className="-mt-6 flex h-[60px] w-[60px] flex-col items-center justify-center rounded-[18px] bg-accent text-accent-ink shadow-float ring-4 ring-bg transition-transform active:scale-95"
                 >
-                  <Camera className="h-6 w-6" strokeWidth={2.3} aria-hidden />
-                  <span className="text-[10.5px] font-bold">Scan</span>
+                  <Camera className="h-6 w-6" strokeWidth={2.3} />
+                  <span className="text-[12px] font-bold">Scan</span>
                 </Link>
               </li>
             ),
