@@ -244,8 +244,7 @@ export default function Masuk() {
               id="akun-demo"
               className="flex items-center gap-1.5 text-[13px] font-bold tracking-normal text-ink"
             >
-              <ShieldCheck className="h-4 w-4 text-brand" /> Akun demo untuk
-              pengujian
+              <ShieldCheck className="h-4 w-4 text-brand" /> Pilih akun demo
             </h2>
             <ul className="mt-2.5 space-y-1.5">
               {PRESET_ACCOUNTS.map((acc) => (
