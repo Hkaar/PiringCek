@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { FileDown, Printer, Scale } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import { lastDays, recap } from "@/lib/agg";
 import { SCHOOLS, SPPG, fmt, fmtDate, school } from "@/lib/data";
 import { PageHead } from "@/components/ui";
@@ -15,6 +16,7 @@ const PERIODS = [
 ];
 
 export default function Rekap() {
+  const { user } = useAuth();
   const { scans, acceptance } = useStore();
   const [period, setPeriod] = useState(6);
   const [sch, setSch] = useState("");
@@ -35,70 +37,205 @@ export default function Rekap() {
   const range = `${fmtDate(days[0], { day: "numeric", month: "long", year: "numeric" })}${days.length > 1 ? ` sampai ${fmtDate(days[days.length - 1], { day: "numeric", month: "long", year: "numeric" })}` : ""}`;
   const scope = sch ? school(sch).name : "Semua sekolah";
 
-  const exportXlsx = () => {
-    const wsData: (string | number | null)[][] = [
-      ["Rekap Data Sisa Pangan (Peraturan BGN No. 1/2026 Pasal 6)"],
-      [`SPPG: ${SPPG}`, `Cakupan: ${scope}`, `Periode: ${range}`],
-      [],
-      [
-        "Tanggal",
-        "Kategori Pangan",
-        "Menu",
-        "Berat Sisa (kg)",
-        "Jumlah Ompreng",
-        "Skor Daya Terima (1-5)",
-      ],
-      ...rows.map((r) => [
+  const activeSppg = user?.sppgName || SPPG;
+
+  const exportXlsx = async () => {
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "PiringCek MBG";
+    workbook.created = new Date();
+
+    const sheet = workbook.addWorksheet("Rekap Sisa Pangan MBG", {
+      views: [{ showGridLines: true }],
+    });
+
+    // 1. Lebar Kolom
+    sheet.columns = [
+      { key: "no", width: 8 },
+      { key: "date", width: 16 },
+      { key: "category", width: 22 },
+      { key: "menu", width: 34 },
+      { key: "kg", width: 22 },
+      { key: "trays", width: 18 },
+      { key: "score", width: 32 },
+    ];
+
+    // Palet Warna Resmi MBG / PiringCek (Emerald Brand)
+    const brandPrimary = "166534"; // Hijau tua formal (Emerald 800)
+    const brandAccent = "22C55E";  // Hijau segar (Emerald 500)
+    const brandSoft = "F0FDF4";    // Latar hijau lembut (Emerald 50)
+    const grayHeader = "E2E8F0";   // Garis & border
+    const textDark = "0F172A";     // Slate 900
+
+    const borderThin: Partial<ExcelJS.Borders> = {
+      top: { style: "thin", color: { argb: "CBD5E1" } },
+      left: { style: "thin", color: { argb: "CBD5E1" } },
+      bottom: { style: "thin", color: { argb: "CBD5E1" } },
+      right: { style: "thin", color: { argb: "CBD5E1" } },
+    };
+
+    const borderTotal: Partial<ExcelJS.Borders> = {
+      top: { style: "thin", color: { argb: "0F172A" } },
+      left: { style: "thin", color: { argb: "CBD5E1" } },
+      bottom: { style: "double", color: { argb: "0F172A" } }, // Garis ganda khas baris total akuntansi
+      right: { style: "thin", color: { argb: "CBD5E1" } },
+    };
+
+    // 2. Judul Utama (Kop Laporan)
+    sheet.mergeCells("A1:G1");
+    const titleCell = sheet.getCell("A1");
+    titleCell.value = "LAPORAN REKAPITULASI SISA PANGAN MAKAN BERGIZI GRATIS (MBG)";
+    titleCell.font = { name: "Segoe UI", size: 14, bold: true, color: { argb: "FFFFFF" } };
+    titleCell.alignment = { horizontal: "center", vertical: "middle" };
+    titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: brandPrimary } };
+    sheet.getRow(1).height = 32;
+
+    sheet.mergeCells("A2:G2");
+    const subTitleCell = sheet.getCell("A2");
+    subTitleCell.value = "Rujukan Regulasi: Peraturan Badan Gizi Nasional (BGN) No. 1/2026 Pasal 6";
+    subTitleCell.font = { name: "Segoe UI", size: 10, italic: true, color: { argb: "FFFFFF" } };
+    subTitleCell.alignment = { horizontal: "center", vertical: "middle" };
+    subTitleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "15803D" } };
+    sheet.getRow(2).height = 20;
+
+    // 3. Metadata Informasi Laporan
+    sheet.addRow([]);
+    const metaRows = [
+      ["Satuan Pelayanan (SPPG)", `: ${activeSppg}`],
+      ["Cakupan Wilayah / Sekolah", `: ${scope}`],
+      ["Rentang Waktu Evaluasi", `: ${range}`],
+      ["Waktu Pengunduhan Data", `: ${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} WIB`],
+    ];
+
+    metaRows.forEach((r) => {
+      const row = sheet.addRow(r);
+      row.font = { name: "Segoe UI", size: 10 };
+      row.getCell(1).font = { bold: true, color: { argb: "334155" } };
+    });
+
+    sheet.addRow([]); // Baris spasi kosong
+
+    // 4. Header Tabel Data (Baris 9)
+    const headerRow = sheet.addRow([
+      "No.",
+      "Tanggal Layanan",
+      "Kategori Pangan",
+      "Komponen Menu",
+      "Total Berat Sisa (kg)",
+      "Sampel Ompreng",
+      "Skor Daya Terima (1-5)",
+    ]);
+    headerRow.height = 28;
+
+    headerRow.eachCell((cell, colNumber) => {
+      cell.font = { name: "Segoe UI", size: 10.5, bold: true, color: { argb: "FFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: brandPrimary } };
+      cell.alignment = {
+        horizontal: colNumber === 1 ? "center" : colNumber >= 5 ? "right" : "left",
+        vertical: "middle",
+      };
+      cell.border = borderThin;
+    });
+
+    // 5. Baris Data Rekap
+    const startDataRow = 10;
+    rows.forEach((r, idx) => {
+      const dataRow = sheet.addRow([
+        idx + 1,
         r.date,
         r.category,
         r.menu,
         Number(r.kg.toFixed(3)),
         r.trays,
         r.acceptance > 0 ? Number(r.acceptance.toFixed(2)) : null,
-      ]),
-      [
-        "Total",
-        "",
-        "",
-        Number(total.toFixed(3)),
-        rows.reduce((s, r) => s + r.trays, 0),
-        "",
-      ],
-    ];
+      ]);
+      dataRow.height = 22;
 
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
+      // Selang-seling warna latar (zebra-striping) agar mudah dibaca
+      const isEven = idx % 2 === 1;
+      const rowBgColor = isEven ? brandSoft : "FFFFFF";
 
-    // Set lebar kolom yang proporsional dan rapi
-    ws["!cols"] = [
-      { wch: 14 },
-      { wch: 20 },
-      { wch: 32 },
-      { wch: 16 },
-      { wch: 18 },
-      { wch: 24 },
-    ];
+      dataRow.eachCell((cell, colNumber) => {
+        cell.font = { name: "Segoe UI", size: 10 };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: rowBgColor } };
+        cell.border = borderThin;
 
-    // Formula excel dinamis untuk baris total jika ada data
+        if (colNumber === 1 || colNumber === 2) {
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+        } else if (colNumber === 5) {
+          cell.alignment = { horizontal: "right", vertical: "middle" };
+          cell.numFmt = "#,##0.000";
+        } else if (colNumber === 6) {
+          cell.alignment = { horizontal: "right", vertical: "middle" };
+          cell.numFmt = "#,##0";
+        } else if (colNumber === 7) {
+          cell.alignment = { horizontal: "right", vertical: "middle" };
+          cell.numFmt = "0.00";
+        } else {
+          cell.alignment = { horizontal: "left", vertical: "middle" };
+        }
+      });
+    });
+
+    const endDataRow = startDataRow + rows.length - 1;
+    const totalRowIndex = endDataRow + 1;
+
+    // 6. Baris TOTAL dengan Rumus SUM Resmi Excel
     if (rows.length > 0) {
-      const totalRow = 4 + rows.length + 1;
-      ws[`D${totalRow}`] = {
-        t: "n",
-        f: `SUM(D5:D${4 + rows.length})`,
-        v: Number(total.toFixed(3)),
+      sheet.mergeCells(`A${totalRowIndex}:D${totalRowIndex}`);
+      const totalLabelCell = sheet.getCell(`A${totalRowIndex}`);
+      totalLabelCell.value = "TOTAL KESELURUHAN";
+
+      // Set Rumus SUM Excel Dinamis
+      const sumKgCell = sheet.getCell(`E${totalRowIndex}`);
+      sumKgCell.value = {
+        formula: `SUM(E${startDataRow}:E${endDataRow})`,
+        result: Number(total.toFixed(3)),
       };
-      ws[`E${totalRow}`] = {
-        t: "n",
-        f: `SUM(E5:E${4 + rows.length})`,
-        v: rows.reduce((s, r) => s + r.trays, 0),
+
+      const sumTraysCell = sheet.getCell(`F${totalRowIndex}`);
+      sumTraysCell.value = {
+        formula: `SUM(F${startDataRow}:F${endDataRow})`,
+        result: rows.reduce((s, r) => s + r.trays, 0),
       };
+
+      const emptyScoreCell = sheet.getCell(`G${totalRowIndex}`);
+      emptyScoreCell.value = "";
+
+      const totalRow = sheet.getRow(totalRowIndex);
+      totalRow.height = 26;
+
+      totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        cell.font = { name: "Segoe UI", size: 11, bold: true, color: { argb: "0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "DCFCE7" } }; // Soft Emerald Green
+        cell.border = borderTotal;
+
+        if (colNumber <= 4) {
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+        } else if (colNumber === 5) {
+          cell.alignment = { horizontal: "right", vertical: "middle" };
+          cell.numFmt = "#,##0.000";
+        } else if (colNumber === 6) {
+          cell.alignment = { horizontal: "right", vertical: "middle" };
+          cell.numFmt = "#,##0";
+        }
+      });
     }
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Rekap Sisa Pangan");
-
+    // 7. Simpan dan Unduh Berkas Excel (.xlsx) di Browser
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
     const startD = days[0] ?? "awal";
     const endD = days[days.length - 1] ?? "akhir";
-    XLSX.writeFile(wb, `rekap-sisa-pangan-${startD}_${endD}.xlsx`);
+    a.download = `Laporan-Sisa-Pangan-MBG_${startD}_${endD}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const csv = () => {
