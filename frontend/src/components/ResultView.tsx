@@ -105,23 +105,26 @@ export function ResultView({
     >
       {/* Peringatan jika foto terdeteksi BUKAN ompreng */}
       {!isOmpreng && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-rose-800 dark:text-rose-200 shadow-xs">
+        <div
+          role="alert"
+          className="rounded-lg border border-high/40 bg-high-soft p-4 text-ink"
+        >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-6 w-6 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+            <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-high" />
             <div className="space-y-1">
-              <h4 className="font-extrabold text-[16px] text-rose-900 dark:text-rose-100">
+              <h2 className="text-[16px] font-extrabold text-high">
                 Peringatan: Foto Terdeteksi BUKAN Baki Ompreng 5 Sekat MBG
-              </h4>
-              <p className="text-[13.5px] leading-relaxed">
+              </h2>
+              <p className="text-[14px] leading-relaxed text-ink-2">
                 {warning ||
                   "AI mendeteksi foto yang diunggah bukan nampan baki bersekat Makan Bergizi Gratis (MBG)."}
               </p>
               {notes && (
-                <p className="text-[12.5px] font-semibold text-rose-700/80 dark:text-rose-300">
+                <p className="text-[13px] font-semibold text-ink-2">
                   Hasil pengamatan AI: {notes}
                 </p>
               )}
-              <p className="text-[12.5px] text-rose-700 dark:text-rose-300 pt-1">
+              <p className="pt-1 text-[13px] text-ink-2">
                 Silakan lakukan <strong>Foto Ulang</strong> dengan posisi kamera tegak lurus di atas nampan ompreng 5 sekat. Tombol simpan dinonaktifkan untuk menjaga validitas data MBG.
               </p>
             </div>
@@ -143,15 +146,15 @@ export function ResultView({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <ConfidenceBadge value={confidence} />
             {!photo ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[12px] font-bold text-amber-600 dark:text-amber-400">
+              <span className="badge border border-mid/30 bg-mid-soft text-mid">
                 Simulasi, bukan hasil AI
               </span>
             ) : !isOmpreng ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[12px] font-bold text-rose-600 dark:text-rose-400">
+              <span className="badge border border-high/30 bg-high-soft text-high">
                 Bukan Ompreng MBG
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[12px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="badge border border-brand/25 bg-brand-soft text-brand">
                 <Check className="h-3.5 w-3.5" /> Baki Ompreng 5 Sekat Terverifikasi
               </span>
             )}
@@ -173,7 +176,7 @@ export function ResultView({
         <div className="min-w-0">
           <dl className="result-sum panel grid grid-cols-3 divide-x divide-line">
             <div className="p-3 sm:p-4">
-              <dt className="text-[12.5px] font-semibold text-ink-2">
+              <dt className="text-[13px] font-semibold text-ink-2">
                 Total sisa
               </dt>
               <dd className="num mt-1 whitespace-nowrap text-[20px] font-extrabold leading-none tracking-[-0.02em] sm:text-[24px]">
@@ -185,12 +188,12 @@ export function ResultView({
                   kg
                 </span>
               </dd>
-              <dd className="num mt-1.5 text-[12.5px] text-ink-3">
+              <dd className="num mt-1.5 text-[13px] text-ink-3">
                 {fmt(t.pct, 0)}% dari porsi
               </dd>
             </div>
             <div className="p-3 sm:p-4">
-              <dt className="text-[12.5px] font-semibold text-ink-2">
+              <dt className="text-[13px] font-semibold text-ink-2">
                 Energi hilang
               </dt>
               <dd className="num mt-1 whitespace-nowrap text-[20px] font-extrabold leading-none tracking-[-0.02em] sm:text-[24px]">
@@ -204,7 +207,7 @@ export function ResultView({
               </dd>
             </div>
             <div className="p-3 sm:p-4">
-              <dt className="text-[12.5px] font-semibold text-ink-2">
+              <dt className="text-[13px] font-semibold text-ink-2">
                 Protein hilang
               </dt>
               <dd className="num mt-1 whitespace-nowrap text-[20px] font-extrabold leading-none tracking-[-0.02em] sm:text-[24px]">
@@ -219,6 +222,7 @@ export function ResultView({
             </div>
           </dl>
 
+          <h2 className="sr-only">Rincian per sekat</h2>
           <ul className="mt-4 space-y-2.5">
             {items.map((it) => {
               const d = dish(it.dishId);
@@ -234,20 +238,20 @@ export function ResultView({
                         <span className="font-bold text-[15px]">{d.name}</span>
                         {/* Status kecocokan menu dengan konteks */}
                         {isDifferent ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[11px] font-bold border border-amber-500/25">
+                          <span className="badge border border-mid/30 bg-mid-soft text-mid">
                             <AlertTriangle className="h-3 w-3" /> Berbeda: Terlihat {it.detectedFood || "makanan lain"}
                           </span>
                         ) : isEmpty ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-sunken text-ink-3 px-2 py-0.5 text-[11px] font-semibold border border-line">
+                          <span className="badge border border-line bg-sunken text-ink-2">
                             Sekat Bersih (Habis)
                           </span>
                         ) : isMatched ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-semibold border border-emerald-500/25">
+                          <span className="badge border border-brand/25 bg-brand-soft text-brand">
                             <Check className="h-3 w-3" /> Sesuai Jadwal
                           </span>
                         ) : null}
                       </div>
-                      <div className="num text-[12.5px] text-ink-3 mt-0.5">
+                      <div className="num text-[13px] text-ink-3 mt-0.5">
                         Sekat {SLOT_LABEL[it.slot]}, standar porsi{" "}
                         {d.portion ? `${d.portion} (${d.gram} g)` : `${d.gram} g`}
                       </div>
@@ -272,6 +276,7 @@ export function ResultView({
                           max={100}
                           step={5}
                           value={it.pct}
+                          aria-valuetext={`${it.pct} persen, ${fmt(gramLeft(it))} gram tersisa`}
                           onChange={(e) => set(it.slot, Number(e.target.value))}
                           className="h-11 flex-1 cursor-pointer accent-[rgb(var(--brand))]"
                         />
