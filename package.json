@@ -7,6 +7,7 @@
     "start": "npm --prefix frontend start",
     "test:api": "npm --prefix frontend run test:api",
     "test:ai": "npm --prefix frontend run test:ai",
+    "test:a11y": "npm --prefix frontend run test:a11y",
     "seed:scans": "npm --prefix frontend run seed:scans",
     "typecheck": "npm --prefix frontend run typecheck"
   }
